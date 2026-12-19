@@ -70,10 +70,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: book?.seo ?? `${title} — Kiah Aviyu’s Living Library.`,
       images: [
         {
-          url: "/brand/living-gate-hero.jpg",
-          width: 1672,
-          height: 941,
-          alt: "A luminous navy-and-gold gateway opening from a book",
+          url: book?.coverImage ?? "/brand/living-gate-hero.jpg",
+          width: book?.coverWidth ?? 1672,
+          height: book?.coverHeight ?? 941,
+          alt: book ? `${book.title} book cover` : "A luminous navy-and-gold gateway opening from a book",
         },
       ],
     },
@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: `${title} | Kiah Aviyu`,
       description: book?.seo ?? `${title} — Kiah Aviyu’s Living Library.`,
-      images: ["/brand/living-gate-hero.jpg"],
+      images: [book?.coverImage ?? "/brand/living-gate-hero.jpg"],
     },
   };
 }
@@ -143,7 +143,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Find a copy ↗
+                  Shop on Amazon
                 </a>
               ) : (
                 <p className="availability">
@@ -195,9 +195,18 @@ export default async function RoutePage({ params, searchParams }: Props) {
       <Shell>
         <PageHero
           kicker="The catalog"
-          title="Books as gates."
-          intro="Browse the published books of Kiah Aviyu."
+          title="The Kiah Aviyu bookstore."
+          intro="Explore the published books, discover your next read, and shop directly on Amazon."
         />
+        <section className="catalog-campaign section-pad">
+          <div>
+            <h2>{books[0].title}</h2>
+            <p>{books[0].long}</p>
+          </div>
+          <a className="button gold" href={books[0].retailer} target="_blank" rel="noopener noreferrer">
+            Shop featured book
+          </a>
+        </section>
         <form className="filters" action="/books">
           <label>
             Search
