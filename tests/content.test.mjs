@@ -217,3 +217,12 @@ test("corrected retailer destinations drive every storefront purchase path", asy
   assert.match(route, /href=\{b\.retailer\}/);
   assert.match(route, /book\?\.coverImage/);
 });
+
+test("independently corroborated paperback listings remain marked paperback", async () => {
+  const { books } = await import("../lib/content.ts");
+  for (const id of ["1969659459", "B0H6VW4QS4", "1969659254", "1969659394"]) {
+    const book = books.find((book) => book.productId === id);
+    assert.ok(book, id);
+    assert.ok(book.formats.includes("Paperback"), id);
+  }
+});

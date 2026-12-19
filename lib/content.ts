@@ -119,6 +119,7 @@ export const books: Book[] = [
     isbn: "1969659459",
     retailer:
       "https://www.amazon.com/ADVERSARYS-PRAYER-Thanking-HaShem-Tries/dp/1969659459",
+    formats: ["Paperback"],
     productId: "1969659459",
     coverImage: "/covers/the-adversarys-prayer.jpg",
     coverWidth: 313,
@@ -154,6 +155,7 @@ export const books: Book[] = [
     short: "A Passover-related literary work.",
     long: "A published Passover-related work. Further descriptive details will be added when confirmed.",
     retailer: "https://www.amazon.com/God-That-Ate-Grass/dp/B0H6VW4QS4",
+    formats: ["Paperback"],
     productId: "B0H6VW4QS4",
     coverImage: "/covers/the-god-that-ate-grass.jpg",
     coverWidth: 334,
@@ -174,6 +176,7 @@ export const books: Book[] = [
     isbn: "1969659254",
     retailer:
       "https://www.amazon.com/QUANTUM-ETZ-CHAIM-KIAH-AVIYU/dp/1969659254",
+    formats: ["Paperback"],
     productId: "1969659254",
     coverImage: "/covers/quantum-etz-chaim.jpg",
     coverWidth: 334,
@@ -210,6 +213,7 @@ export const books: Book[] = [
     long: "TIFERET is part of Kiah Aviyu’s growing body of published work. Additional descriptive details will be added when confirmed.",
     isbn: "1969659394",
     retailer: "https://www.amazon.com/TIFERET-Kiah-Aviyu/dp/1969659394",
+    formats: ["Paperback"],
     productId: "1969659394",
     coverImage: "/covers/tiferet.jpg",
     coverWidth: 334,
