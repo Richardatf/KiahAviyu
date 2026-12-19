@@ -52,7 +52,7 @@ test("owner-verified Amazon products use direct links", async () => {
     "God-That-Ate-Grass/dp/B0H6VW4QS4",
     "You-Hear-Voices-Kiah-Aviyu/dp/B0H7LB9KGP",
     "ADAM-KADMON-KIAH-AVIYU/dp/196965953X",
-    "INFINITE-WAVE-Kiah-Aviyu/dp/1969659688",
+    "www.amazon.com/dp/B0HW8SLNLL",
     "TIFERET-Kiah-Aviyu/dp/1969659394",
   ]) {
     assert.match(content, new RegExp(product));
@@ -225,4 +225,13 @@ test("independently corroborated paperback listings remain marked paperback", as
     assert.ok(book, id);
     assert.ok(book.formats.includes("Paperback"), id);
   }
+});
+
+test("The Infinite Wave uses the owner's paperback listing", async () => {
+  const { books } = await import("../lib/content.ts");
+  const book = books.find((book) => book.slug === "infinite-wave");
+  assert.equal(book.title, "THE INFINITE WAVE");
+  assert.equal(book.retailer, "https://www.amazon.com/dp/B0HW8SLNLL");
+  assert.equal(book.productId, "B0HW8SLNLL");
+  assert.ok(book.formats.includes("Paperback"));
 });
