@@ -19,6 +19,7 @@ import {
   celestialLibraryOverview,
   celestialLibraryVolumes,
   findBook,
+  flagshipBook,
   findSeries,
   news,
   projects,
@@ -143,7 +144,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Shop on Amazon
+                  {b.slug === flagshipBook.slug ? "Buy Merkevet Ha’El on Amazon" : "Shop on Amazon"}
                 </a>
               ) : (
                 <p className="availability">
@@ -169,6 +170,13 @@ export default async function RoutePage({ params, searchParams }: Props) {
             }}
           />
         </article>
+        {b.slug === flagshipBook.slug ? (
+          <section className="related section-pad">
+            <Link className="arrow-link" href="/books">
+              Browse the complete library
+            </Link>
+          </section>
+        ) : (
         <section className="related section-pad">
           <h2>Related books</h2>
           <div className="book-grid">
@@ -177,6 +185,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
             ))}
           </div>
         </section>
+        )}
       </Shell>
     );
   }
@@ -200,10 +209,10 @@ export default async function RoutePage({ params, searchParams }: Props) {
         />
         <section className="catalog-campaign section-pad">
           <div>
-            <h2>{books[0].title}</h2>
-            <p>{books[0].long}</p>
+            <h2>{flagshipBook.title}</h2>
+            <p>{flagshipBook.long}</p>
           </div>
-          <a className="button gold" href={books[0].retailer} target="_blank" rel="noopener noreferrer">
+          <a className="button gold" href={flagshipBook.retailer} target="_blank" rel="noopener noreferrer">
             Shop featured book
           </a>
         </section>

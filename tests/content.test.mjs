@@ -212,7 +212,8 @@ test("corrected retailer destinations drive every storefront purchase path", asy
   assert.equal(tower.retailer, "https://www.amazon.com/dp/1969659106");
   assert.doesNotMatch(content + home + cards + route, /B0HPTJLSVF|B0GPW2KX2T|B0HW1S9X1K|033692142X/);
   assert.match(home, /href=\{featured\.retailer\}/);
-  assert.match(home, /\{books\.map/);
+  assert.match(home, /const featured = flagshipBook/);
+  assert.doesNotMatch(home, /\{books\.map/);
   assert.match(cards, /href=\{book\.retailer\}/);
   assert.match(route, /href=\{b\.retailer\}/);
   assert.match(route, /book\?\.coverImage/);
@@ -234,4 +235,15 @@ test("The Infinite Wave uses the owner's paperback listing", async () => {
   assert.equal(book.retailer, "https://www.amazon.com/dp/B0HW8SLNLL");
   assert.equal(book.productId, "B0HW8SLNLL");
   assert.ok(book.formats.includes("Paperback"));
+});
+
+test("Merkevet Ha’El is the single promotional flagship", async () => {
+  const { books, flagshipBook } = await import("../lib/content.ts");
+  assert.equal(books.filter((b) => b.featured).length, 1);
+  assert.equal(flagshipBook.productId, "B0HPS4PHK5");
+  assert.equal(flagshipBook.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
+  assert.equal(books.length, 9);
+  const home = await read("app/page.tsx");
+  assert.match(home, /Buy Merkevet Ha’El on Amazon/);
+  assert.doesNotMatch(home, /<BookCard/);
 });

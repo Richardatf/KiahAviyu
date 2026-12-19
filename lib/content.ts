@@ -52,8 +52,8 @@ export const books: Book[] = [
     publicationStatus: "published",
     status: "Available",
     short:
-      "A central work in Kiah Aviyu’s growing library of mystical inquiry.",
-    long: "MERKEVET HA’EL stands at the threshold of the Living Library, inviting careful inquiry into divine mystery, language, and the architecture of meaning.",
+      "A poetic journey with Elijah through the Hebrew alphabet, trial, and revelation.",
+    long: "Travel with Elijah through the wilderness of faith and the mysteries of the Hebrew letters. Blending biblical imagination with mystical reflection, Merkevet Ha’El explores perseverance, the meaning of trial, and the journey toward revelation.",
     retailer:
       "https://www.amazon.com/dp/B0HPS4PHK5",
     productId: "B0HPS4PHK5",
@@ -62,7 +62,7 @@ export const books: Book[] = [
     coverHeight: 500,
     featured: true,
     coverStyle: "merkavat",
-    seo: "MERKEVET HA’EL by Kiah Aviyu.",
+    seo: "Merkevet Ha’El by Kiah Aviyu — a journey through Elijah’s prophetic story, Hebrew symbolism, and the mysteries of faith.",
     verification: { ...verified(), title: "owner-confirmed", cover: "previous-approved-cover" },
   },
   {
@@ -81,7 +81,6 @@ export const books: Book[] = [
     coverImage: "/covers/tower-of-daat.jpg",
     coverWidth: 333,
     coverHeight: 500,
-    featured: true,
     coverStyle: "tower",
     seo: "TOWER OF DA’AT by Kiah Aviyu.",
     verification: { ...verified(), cover: "previous-approved-cover" },
@@ -223,6 +222,8 @@ export const books: Book[] = [
     verification: verified(),
   },
 ];
+
+export const flagshipBook = books.find((book) => book.featured) ?? books[0];
 
 export const findBook = (slug: string) =>
   books.find((book) => book.slug === slug);
