@@ -25,11 +25,11 @@ export type Book = {
   coverStyle: string;
   seo: string;
   verification: {
-    title: "approved-cover";
+    title: "approved-cover" | "owner-confirmed";
     subtitle?: "approved-cover";
     publicationStatus: "owner-confirmed";
     retailer: "owner-provided";
-    cover: "amazon-product-image";
+    cover: "amazon-product-image" | "previous-approved-cover";
   };
 };
 
@@ -46,25 +46,24 @@ const verified = (hasSubtitle = false): Book["verification"] => ({
 // take precedence when sources disagree.
 export const books: Book[] = [
   {
-    title: "MERKAVAT HA’EL",
-    subtitle: "The Chariot of the Divine",
+    title: "MERKEVET HA’EL",
     slug: "merkavat-hael",
     category: "Mystical Fiction",
     publicationStatus: "published",
     status: "Available",
     short:
       "A central work in Kiah Aviyu’s growing library of mystical inquiry.",
-    long: "MERKAVAT HA’EL stands at the threshold of the Living Library, inviting careful inquiry into divine mystery, language, and the architecture of meaning.",
+    long: "MERKEVET HA’EL stands at the threshold of the Living Library, inviting careful inquiry into divine mystery, language, and the architecture of meaning.",
     retailer:
-      "https://www.amazon.com/MERKAVAT-HAEL-CHARIOT-DIVINE-AVIYU/dp/B0GPW2KX2T",
-    productId: "B0GPW2KX2T",
+      "https://www.amazon.com/dp/B0HPS4PHK5",
+    productId: "B0HPS4PHK5",
     coverImage: "/covers/merkavat-hael.jpg",
     coverWidth: 334,
     coverHeight: 500,
     featured: true,
     coverStyle: "merkavat",
-    seo: "MERKAVAT HA’EL — The Chariot of the Divine by Kiah Aviyu.",
-    verification: verified(true),
+    seo: "MERKEVET HA’EL by Kiah Aviyu.",
+    verification: { ...verified(), title: "owner-confirmed", cover: "previous-approved-cover" },
   },
   {
     title: "TOWER OF DA’AT",
@@ -75,17 +74,17 @@ export const books: Book[] = [
     short:
       "A meditation on knowledge, wisdom, and the climb toward understanding.",
     long: "TOWER OF DA’AT considers knowledge as ascent: a disciplined movement through language, symbol, and the questions that shape understanding.",
-    isbn: "033692142X",
+    isbn: "1969659106",
     formats: ["Paperback"],
-    retailer: "https://www.amazon.com/Tower-Daat-Kiah-Aviyu/dp/033692142X",
-    productId: "033692142X",
+    retailer: "https://www.amazon.com/dp/1969659106",
+    productId: "1969659106",
     coverImage: "/covers/tower-of-daat.jpg",
     coverWidth: 333,
     coverHeight: 500,
     featured: true,
     coverStyle: "tower",
     seo: "TOWER OF DA’AT by Kiah Aviyu.",
-    verification: verified(),
+    verification: { ...verified(), cover: "previous-approved-cover" },
   },
   {
     title: "ADAM KADMON",

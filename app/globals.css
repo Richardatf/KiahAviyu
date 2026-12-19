@@ -1713,3 +1713,30 @@ footer {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Storefront purchase paths */
+.book-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.book-card-actions .button {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+}
+.catalog-campaign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.catalog-campaign > div { flex: 1 1 22rem; }
+.catalog-campaign h2 { margin-bottom: .5rem; }
+.catalog-campaign p { margin: 0; }
+@media (max-width: 600px) {
+  .catalog-campaign > .button { width: 100%; justify-content: center; }
+}

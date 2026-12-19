@@ -29,3 +29,18 @@ Set `featured: true` on the intended book and make it the first eligible item co
 ## Update projects
 
 Edit the `projects` array with a verified public URL and restrained description. Related sites remain separate worlds; they do not replace the Kiah Aviyu navigation.
+
+## Campaign edition and catalog intake
+
+The owner supplied updated retailer destinations for Merkevet Ha’El
+(ASIN B0HPS4PHK5) and Tower of Da’at (ISBN-10 1969659106). All storefront
+purchase controls use their centralized catalog entry. Keep the approved
+existing cover art unchanged pending confirmation of edition-specific covers.
+
+Next intake: The Forgotten Star Saga (A Princess of the Scarlet World, Siege of
+the Glass City, The Raiders of the Outward Path, The Warlords of Ancient Mars),
+the Celestial Library of the 231 Lights, the children's coloring books, and
+Elijah Blaze. Keep unpublished manuscripts out of the public catalog. For every
+new sale listing, collect the exact title, pen name, live Amazon product URL or
+ASIN, format, approved edition-specific cover, and publication confirmation.
+Do not infer that a finished manuscript or KDP-ready cover is a live listing.

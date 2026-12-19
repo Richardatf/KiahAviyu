@@ -149,7 +149,7 @@ export function BookCover({ book }: { book: Book }) {
       <div className="book-cover official-cover">
         <Image
           src={book.coverImage}
-          alt={`${book.title}${book.subtitle ? `: ${book.subtitle}` : ""} book cover`}
+          alt={`${book.title}${book.subtitle ? `: ${book.subtitle}` : ""} ${book.verification.cover === "previous-approved-cover" ? "previously approved cover" : "book cover"}`}
           width={book.coverWidth}
           height={book.coverHeight}
           unoptimized
@@ -186,9 +186,20 @@ export function BookCard({ book }: { book: Book }) {
         </h2>
         {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
         <p>{book.short}</p>
-        <Link className="arrow-link" href={`/books/${book.slug}`}>
-          Open book page <span>→</span>
-        </Link>
+        <div className="book-card-actions">
+          <a
+            className="button gold"
+            href={book.retailer}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Shop ${book.title} on Amazon`}
+          >
+            Shop on Amazon
+          </a>
+          <Link className="arrow-link" href={`/books/${book.slug}`}>
+            Book details
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -45,8 +45,8 @@ test("forbidden placeholders and artifacts are absent", async () => {
 test("owner-verified Amazon products use direct links", async () => {
   const content = await read("lib/content.ts");
   for (const product of [
-    "Tower-Daat-Kiah-Aviyu/dp/033692142X",
-    "MERKAVAT-HAEL-CHARIOT-DIVINE-AVIYU/dp/B0GPW2KX2T",
+    "www.amazon.com/dp/1969659106",
+    "www.amazon.com/dp/B0HPS4PHK5",
     "ADVERSARYS-PRAYER-Thanking-HaShem-Tries/dp/1969659459",
     "QUANTUM-ETZ-CHAIM-KIAH-AVIYU/dp/1969659254",
     "God-That-Ate-Grass/dp/B0H6VW4QS4",
@@ -120,7 +120,7 @@ test("book facts have one verified source of truth", async () => {
   assert.match(content, /export const books: Book\[\]/);
   assert.match(content, /Thanking HaShem for the One Who Tries Us/);
   assert.doesNotMatch(content + shell, /Through the Tries|When He Tries You/);
-  assert.match(content, /isbn: "033692142X"/);
+  assert.match(content, /isbn: "1969659106"/);
   assert.doesNotMatch(content, /978-1-969659-10-2/);
   assert.match(content, /publicationStatus: "published"/);
   assert.match(content, /verification: verified/);
@@ -192,4 +192,28 @@ test("the Celestial Library uses the author's approved framing", async () => {
   );
   assert.match(content, /Aleph Olam stands beyond the ordinary count/);
   assert.match(content, /one letter and one threshold at a time/);
+});
+
+test("corrected retailer destinations drive every storefront purchase path", async () => {
+  const [content, home, cards, route] = await Promise.all([
+    read("lib/content.ts"),
+    read("app/page.tsx"),
+    read("components/site.tsx"),
+    read("app/[...path]/page.tsx"),
+  ]);
+  const { books } = await import("../lib/content.ts");
+  const merkevet = books.find((b) => b.slug === "merkavat-hael");
+  assert.equal(merkevet.title, "MERKEVET HA’EL");
+  assert.equal(merkevet.productId, "B0HPS4PHK5");
+  assert.equal(merkevet.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
+  const tower = books.find((b) => b.slug === "tower-of-daat");
+  assert.equal(tower.isbn, "1969659106");
+  assert.equal(tower.productId, "1969659106");
+  assert.equal(tower.retailer, "https://www.amazon.com/dp/1969659106");
+  assert.doesNotMatch(content + home + cards + route, /B0HPTJLSVF|B0GPW2KX2T|B0HW1S9X1K|033692142X/);
+  assert.match(home, /href=\{featured\.retailer\}/);
+  assert.match(home, /\{books\.map/);
+  assert.match(cards, /href=\{book\.retailer\}/);
+  assert.match(route, /href=\{b\.retailer\}/);
+  assert.match(route, /book\?\.coverImage/);
 });

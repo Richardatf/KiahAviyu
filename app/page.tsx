@@ -65,11 +65,11 @@ export default function Home() {
           </p>
           <div className="button-row">
             <Link className="button gold" href="/books">
-              Explore the Books
+              Shop all books
             </Link>
-            <Link className="button ghost" href="/231-gates">
-              Enter the Living Library
-            </Link>
+            <a className="button ghost" href={featured.retailer} target="_blank" rel="noopener noreferrer">
+              Featured book on Amazon
+            </a>
           </div>
           <p className="torah">
             <HebrewName /> • Torah First
@@ -78,30 +78,40 @@ export default function Home() {
       </section>
 
       <section className="featured-section section-pad">
-        <div className="section-label">01 · Featured book</div>
+        <div className="section-label">Featured book</div>
         <div className="featured-grid">
           <BookCover book={featured} />
           <div>
             <p className="kicker">At the center of the library</p>
             <h2>{featured.title}</h2>
-            <h3>{featured.subtitle}</h3>
+            {featured.subtitle && <h3>{featured.subtitle}</h3>}
             <p>{featured.long}</p>
             <div className="button-row">
-              <Link className="button dark" href={`/books/${featured.slug}`}>
-                Enter the book
+              <a className="button gold" href={featured.retailer} target="_blank" rel="noopener noreferrer">
+                Shop featured book
+              </a>
+              <Link className="arrow-link" href={`/books/${featured.slug}`}>
+                About this book
               </Link>
-              {featured.retailer && (
-                <a
-                  className="arrow-link"
-                  href={featured.retailer}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Find on Amazon ↗
-                </a>
-              )}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="catalog-preview section-pad">
+        <div className="section-heading">
+          <div>
+            <p className="kicker">The bookstore</p>
+            <h2>Explore the complete book catalog.</h2>
+          </div>
+          <Link className="arrow-link" href="/books">
+            View the full catalog →
+          </Link>
+        </div>
+        <div className="book-grid">
+          {books.map((b) => (
+            <BookCard book={b} key={b.slug} />
+          ))}
         </div>
       </section>
 
@@ -175,23 +185,6 @@ export default function Home() {
           <Link className="button gold" href="/231-gates">
             Approach the gates
           </Link>
-        </div>
-      </section>
-
-      <section className="catalog-preview section-pad">
-        <div className="section-heading">
-          <div>
-            <p className="kicker">Selected books</p>
-            <h2>A growing body of work.</h2>
-          </div>
-          <Link className="arrow-link" href="/books">
-            View the full catalog →
-          </Link>
-        </div>
-        <div className="book-grid">
-          {books.slice(0, 6).map((b) => (
-            <BookCard book={b} key={b.slug} />
-          ))}
         </div>
       </section>
 
