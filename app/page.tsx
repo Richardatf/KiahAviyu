@@ -7,7 +7,7 @@ import {
   Shell,
   StructuredData,
 } from "../components/site";
-import { flagshipBook, news, projects, site } from "../lib/content";
+import { authorIdentity, flagshipBook, news, projects, site } from "../lib/content";
 
 export default function Home() {
   const featured = flagshipBook;
@@ -20,8 +20,8 @@ export default function Home() {
             {
               "@type": "Person",
               "@id": `${site.domain}/#author`,
-              name: site.name,
-              alternateName: site.hebrew,
+              name: site.authorName,
+              alternateName: [site.name, site.hebrew],
               url: site.domain,
             },
             {
@@ -54,6 +54,7 @@ export default function Home() {
           <HebrewName />
           <h1>{featured.title}</h1>
           <p>{featured.short}</p>
+          <p>{authorIdentity}</p>
           <div className="button-row">
             <a className="button gold" href={featured.retailer} target="_blank" rel="noopener noreferrer">
               Buy Merkevet Ha’El on Amazon
@@ -92,8 +93,8 @@ export default function Home() {
       <section className="catalog-preview section-pad">
         <div className="section-heading">
           <div>
-            <h2>More books by Kiah Aviyu</h2>
-            <p>Explore the complete Living Library at your own pace.</p>
+            <h2>Books by Kiah Aviyu and Richard Allen Lee</h2>
+            <p>Explore the full catalog, including fiction published under Richard Allen Lee’s own name.</p>
           </div>
           <Link className="arrow-link" href="/books">Browse all books</Link>
         </div>

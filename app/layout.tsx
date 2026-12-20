@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Kiah Aviyu",
   },
   description:
-    "The author home and Living Library of Kiah Aviyu — books, gates, trees, light, and connected literary worlds.",
+    "Kiah Aviyu is the pen name of Richard Allen Lee. Explore books published under both names in the Living Library.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

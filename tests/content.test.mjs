@@ -242,8 +242,25 @@ test("Merkevet Ha’El is the single promotional flagship", async () => {
   assert.equal(books.filter((b) => b.featured).length, 1);
   assert.equal(flagshipBook.productId, "B0HPS4PHK5");
   assert.equal(flagshipBook.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
-  assert.equal(books.length, 9);
+  assert.equal(books.length, 13);
   const home = await read("app/page.tsx");
   assert.match(home, /Buy Merkevet Ha’El on Amazon/);
   assert.doesNotMatch(home, /<BookCard/);
+});
+
+test("the author identity and independently corroborated titles are centralized", async () => {
+  const { books, authorIdentity, bookAuthor } = await import("../lib/content.ts");
+  assert.equal(authorIdentity, "Kiah Aviyu is the pen name of Richard Allen Lee.");
+  const titles = books.filter((b) => bookAuthor(b).includes("Richard Allen Lee"));
+  assert.equal(titles.length, 4);
+  for (const b of titles) {
+    assert.equal(b.publicationStatus, "published");
+    assert.equal(b.verification.retailer, "bookseller-corroborated-id");
+    assert.ok(b.sourceUrl.startsWith("https://www.thriftbooks.com/"));
+    assert.equal(b.retailer, "https://www.amazon.com/dp/" + b.productId);
+    assert.equal(b.coverImage, "");
+  }
+  const route = await read("app/[...path]/page.tsx");
+  assert.match(route, /name="author"/);
+  assert.match(route, /bookAuthor\(b\)/);
 });

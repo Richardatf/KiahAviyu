@@ -15,6 +15,10 @@ import {
   StructuredData,
 } from "../../components/site";
 import {
+  authorIdentity,
+  authorName,
+  bookAuthor,
+  penName,
   books,
   celestialLibraryOverview,
   celestialLibraryVolumes,
@@ -71,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: book?.seo ?? `${title} — Kiah Aviyu’s Living Library.`,
       images: [
         {
-          url: book?.coverImage ?? "/brand/living-gate-hero.jpg",
+          url: book?.coverImage || "/brand/living-gate-hero.jpg",
           width: book?.coverWidth ?? 1672,
           height: book?.coverHeight ?? 941,
           alt: book ? `${book.title} book cover` : "A luminous navy-and-gold gateway opening from a book",
@@ -82,7 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: `${title} | Kiah Aviyu`,
       description: book?.seo ?? `${title} — Kiah Aviyu’s Living Library.`,
-      images: [book?.coverImage ?? "/brand/living-gate-hero.jpg"],
+      images: [book?.coverImage || "/brand/living-gate-hero.jpg"],
     },
   };
 }
@@ -99,7 +103,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
       .filter(
         (x) =>
           x.slug !== b.slug &&
-          (x.series === b.series || x.category === b.category),
+          ((b.series && x.series === b.series) || x.category === b.category),
       )
       .slice(0, 3);
     return (
@@ -113,6 +117,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
           <div>
             <p className="kicker">{b.category}</p>
             <Status>{b.status}</Status>
+            <p className="meta">By {bookAuthor(b)}</p>
             <h1>{b.title}</h1>
             {b.subtitle && <h2>{b.subtitle}</h2>}
             <p className="lead">{b.long}</p>
@@ -152,6 +157,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
                 </p>
               )}
             </div>
+            {b.sourceUrl && <p><a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Paperback listing and bibliographic details</a></p>}
           </div>
           <StructuredData
             data={{
@@ -160,10 +166,10 @@ export default async function RoutePage({ params, searchParams }: Props) {
               "@id": `${site.domain}/books/${b.slug}#book`,
               name: b.title,
               alternateName: b.subtitle,
-              author: { "@id": `${site.domain}/#author` },
+              author: b.author?.includes(" and ") ? [{ "@type": "Person", name: authorName }, { "@type": "Person", name: "Havari Silverstorm" }] : { "@type": "Person", name: bookAuthor(b), "@id": `${site.domain}/#author` },
               isbn: b.isbn,
               bookFormat: b.formats?.join(", "),
-              image: `${site.domain}${b.coverImage}`,
+              image: b.coverImage ? `${site.domain}${b.coverImage}` : undefined,
               inLanguage: "en",
               sameAs: b.retailer,
               url: `${site.domain}/books/${b.slug}`,
@@ -192,20 +198,22 @@ export default async function RoutePage({ params, searchParams }: Props) {
   if (root === "books" && !slug) {
     const term = String(query.q ?? "").toLowerCase();
     const cat = String(query.category ?? "");
+    const by = String(query.author ?? "");
     const filtered = books.filter(
       (b) =>
         (!term ||
-          `${b.title} ${b.subtitle ?? ""} ${b.short}`
+          `${b.title} ${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`
             .toLowerCase()
             .includes(term)) &&
-        (!cat || b.category === cat),
+        (!cat || b.category === cat) &&
+        (!by || (by === authorName ? bookAuthor(b).includes(authorName) : bookAuthor(b) === by)),
     );
     return (
       <Shell>
         <PageHero
           kicker="The catalog"
           title="The Kiah Aviyu bookstore."
-          intro="Explore the published books, discover your next read, and shop directly on Amazon."
+          intro={`${authorIdentity} Explore books published under both names, and find your next read.`}
         />
         <section className="catalog-campaign section-pad">
           <div>
@@ -222,7 +230,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
             <input
               name="q"
               defaultValue={String(query.q ?? "")}
-              placeholder="Title or subject"
+              placeholder="Title, author or subject"
             />
           </label>
           <label>
@@ -232,6 +240,14 @@ export default async function RoutePage({ params, searchParams }: Props) {
               {[...new Set(books.map((b) => b.category))].map((x) => (
                 <option key={x}>{x}</option>
               ))}
+            </select>
+          </label>
+          <label>
+            Author
+            <select name="author" defaultValue={by}>
+              <option value="">Both names</option>
+              <option value={penName}>{penName}</option>
+              <option value={authorName}>{authorName}</option>
             </select>
           </label>
           <button>Filter</button>
@@ -467,7 +483,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
         <PageHero
           kicker="The author"
           title="Kiah Aviyu"
-          intro="An author working with Hebrew letters, sacred symbolism, speculative story, and the persistent questions beneath language and reality."
+          intro={`${authorIdentity} His writing spans Hebrew symbolism, mystical fiction, science fiction, and literary stories.`}
         />
         <section className="about-story section-pad">
           <Image
@@ -479,7 +495,8 @@ export default async function RoutePage({ params, searchParams }: Props) {
             sizes="(max-width: 700px) 90vw, 35vw"
           />
           <div className="prose">
-            <h2>Books as gates and maps of return.</h2>
+            <h2>One author, two names.</h2>
+            <p>Explore the books published under both names in the <Link href="/books">complete bookstore</Link>, or browse <Link href={`/books?author=${encodeURIComponent(authorName)}`}>Richard Allen Lee’s books</Link>.</p>
             <p>
               Kiah Aviyu’s work attends to Hebrew letters as architecture and
               language, and to story as a disciplined space for questions about
@@ -698,7 +715,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
       ...books.map((b) => ({
         type: "Book",
         title: b.title,
-        text: `${b.subtitle ?? ""} ${b.short}`,
+        text: `${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`,
         url: `/books/${b.slug}`,
       })),
       ...series.map((s) => ({
