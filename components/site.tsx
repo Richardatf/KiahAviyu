@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { nav, site, type Book } from "../lib/content";
+import { bookAuthor, nav, site, type Book } from "../lib/content";
 
 export function HebrewName({ className = "" }: { className?: string }) {
   return (
@@ -160,14 +160,13 @@ export function BookCover({ book }: { book: Book }) {
   return (
     <div
       className={`book-cover cover-${book.coverStyle}`}
-      role="img"
-      aria-label={`Cover treatment for ${book.title}`}
+      aria-label={`Title panel for ${book.title}`}
     >
       <span className="cover-lines" aria-hidden="true" />
-      <small>{book.series ?? "KIAH AVIYU"}</small>
+      <small>{book.series ?? "Book title"}</small>
       <strong>{book.title}</strong>
       {book.subtitle && <em>{book.subtitle}</em>}
-      <b>KIAH AVIYU</b>
+      <b>{bookAuthor(book)}</b>
     </div>
   );
 }
@@ -185,6 +184,7 @@ export function BookCard({ book }: { book: Book }) {
           <Link href={`/books/${book.slug}`}>{book.title}</Link>
         </h2>
         {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
+        <p className="meta">By {bookAuthor(book)}</p>
         <p>{book.short}</p>
         <div className="book-card-actions">
           <a

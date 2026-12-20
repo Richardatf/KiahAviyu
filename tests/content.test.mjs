@@ -52,7 +52,7 @@ test("owner-verified Amazon products use direct links", async () => {
     "God-That-Ate-Grass/dp/B0H6VW4QS4",
     "You-Hear-Voices-Kiah-Aviyu/dp/B0H7LB9KGP",
     "ADAM-KADMON-KIAH-AVIYU/dp/196965953X",
-    "INFINITE-WAVE-Kiah-Aviyu/dp/1969659688",
+    "www.amazon.com/dp/B0HW8SLNLL",
     "TIFERET-Kiah-Aviyu/dp/1969659394",
   ]) {
     assert.match(content, new RegExp(product));
@@ -212,8 +212,55 @@ test("corrected retailer destinations drive every storefront purchase path", asy
   assert.equal(tower.retailer, "https://www.amazon.com/dp/1969659106");
   assert.doesNotMatch(content + home + cards + route, /B0HPTJLSVF|B0GPW2KX2T|B0HW1S9X1K|033692142X/);
   assert.match(home, /href=\{featured\.retailer\}/);
-  assert.match(home, /\{books\.map/);
+  assert.match(home, /const featured = flagshipBook/);
+  assert.doesNotMatch(home, /\{books\.map/);
   assert.match(cards, /href=\{book\.retailer\}/);
   assert.match(route, /href=\{b\.retailer\}/);
   assert.match(route, /book\?\.coverImage/);
+});
+
+test("independently corroborated paperback listings remain marked paperback", async () => {
+  const { books } = await import("../lib/content.ts");
+  for (const id of ["1969659459", "B0H6VW4QS4", "1969659254", "1969659394"]) {
+    const book = books.find((book) => book.productId === id);
+    assert.ok(book, id);
+    assert.ok(book.formats.includes("Paperback"), id);
+  }
+});
+
+test("The Infinite Wave uses the owner's paperback listing", async () => {
+  const { books } = await import("../lib/content.ts");
+  const book = books.find((book) => book.slug === "infinite-wave");
+  assert.equal(book.title, "THE INFINITE WAVE");
+  assert.equal(book.retailer, "https://www.amazon.com/dp/B0HW8SLNLL");
+  assert.equal(book.productId, "B0HW8SLNLL");
+  assert.ok(book.formats.includes("Paperback"));
+});
+
+test("Merkevet Ha’El is the single promotional flagship", async () => {
+  const { books, flagshipBook } = await import("../lib/content.ts");
+  assert.equal(books.filter((b) => b.featured).length, 1);
+  assert.equal(flagshipBook.productId, "B0HPS4PHK5");
+  assert.equal(flagshipBook.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
+  assert.equal(books.length, 13);
+  const home = await read("app/page.tsx");
+  assert.match(home, /Buy Merkevet Ha’El on Amazon/);
+  assert.doesNotMatch(home, /<BookCard/);
+});
+
+test("the author identity and independently corroborated titles are centralized", async () => {
+  const { books, authorIdentity, bookAuthor } = await import("../lib/content.ts");
+  assert.equal(authorIdentity, "Kiah Aviyu is the pen name of Richard Allen Lee.");
+  const titles = books.filter((b) => bookAuthor(b).includes("Richard Allen Lee"));
+  assert.equal(titles.length, 4);
+  for (const b of titles) {
+    assert.equal(b.publicationStatus, "published");
+    assert.equal(b.verification.retailer, "bookseller-corroborated-id");
+    assert.ok(b.sourceUrl.startsWith("https://www.thriftbooks.com/"));
+    assert.equal(b.retailer, "https://www.amazon.com/dp/" + b.productId);
+    assert.equal(b.coverImage, "");
+  }
+  const route = await read("app/[...path]/page.tsx");
+  assert.match(route, /name="author"/);
+  assert.match(route, /bookAuthor\(b\)/);
 });

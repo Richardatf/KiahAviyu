@@ -5,10 +5,12 @@ export type PublicationStatus = "published" | "unpublished";
 export type Book = {
   title: string;
   subtitle?: string;
+  author?: string;
+  sourceUrl?: string;
   slug: string;
   series?: string;
   sequence?: number;
-  category: "Mystical Fiction";
+  category: "Mystical Fiction" | "Speculative Fiction" | "Science Fiction" | "Literary Fiction";
   publicationStatus: PublicationStatus;
   status: BookStatus;
   short: string;
@@ -25,11 +27,11 @@ export type Book = {
   coverStyle: string;
   seo: string;
   verification: {
-    title: "approved-cover" | "owner-confirmed";
+    title: "approved-cover" | "owner-confirmed" | "bookseller-confirmed";
     subtitle?: "approved-cover";
-    publicationStatus: "owner-confirmed";
-    retailer: "owner-provided";
-    cover: "amazon-product-image" | "previous-approved-cover";
+    publicationStatus: "owner-confirmed" | "bookseller-confirmed";
+    retailer: "owner-provided" | "bookseller-corroborated-id";
+    cover: "amazon-product-image" | "previous-approved-cover" | "not-yet-supplied";
   };
 };
 
@@ -44,6 +46,18 @@ const verified = (hasSubtitle = false): Book["verification"] => ({
 // This is the single source of truth for the public catalog. The former live
 // site is reference material only; owner-provided links and approved covers
 // take precedence when sources disagree.
+export const authorName = "Richard Allen Lee";
+export const penName = "Kiah Aviyu";
+export const authorIdentity = "Kiah Aviyu is the pen name of Richard Allen Lee.";
+export const bookAuthor = (book: Book) => book.author ?? penName;
+
+const booksellerVerified: Book["verification"] = {
+  title: "bookseller-confirmed",
+  publicationStatus: "bookseller-confirmed",
+  retailer: "bookseller-corroborated-id",
+  cover: "not-yet-supplied",
+};
+
 export const books: Book[] = [
   {
     title: "MERKEVET HA’EL",
@@ -52,8 +66,8 @@ export const books: Book[] = [
     publicationStatus: "published",
     status: "Available",
     short:
-      "A central work in Kiah Aviyu’s growing library of mystical inquiry.",
-    long: "MERKEVET HA’EL stands at the threshold of the Living Library, inviting careful inquiry into divine mystery, language, and the architecture of meaning.",
+      "A poetic journey with Elijah through the Hebrew alphabet, trial, and revelation.",
+    long: "Travel with Elijah through the wilderness of faith and the mysteries of the Hebrew letters. Blending biblical imagination with mystical reflection, Merkevet Ha’El explores perseverance, the meaning of trial, and the journey toward revelation.",
     retailer:
       "https://www.amazon.com/dp/B0HPS4PHK5",
     productId: "B0HPS4PHK5",
@@ -62,7 +76,7 @@ export const books: Book[] = [
     coverHeight: 500,
     featured: true,
     coverStyle: "merkavat",
-    seo: "MERKEVET HA’EL by Kiah Aviyu.",
+    seo: "Merkevet Ha’El by Kiah Aviyu — a journey through Elijah’s prophetic story, Hebrew symbolism, and the mysteries of faith.",
     verification: { ...verified(), title: "owner-confirmed", cover: "previous-approved-cover" },
   },
   {
@@ -81,7 +95,6 @@ export const books: Book[] = [
     coverImage: "/covers/tower-of-daat.jpg",
     coverWidth: 333,
     coverHeight: 500,
-    featured: true,
     coverStyle: "tower",
     seo: "TOWER OF DA’AT by Kiah Aviyu.",
     verification: { ...verified(), cover: "previous-approved-cover" },
@@ -119,6 +132,7 @@ export const books: Book[] = [
     isbn: "1969659459",
     retailer:
       "https://www.amazon.com/ADVERSARYS-PRAYER-Thanking-HaShem-Tries/dp/1969659459",
+    formats: ["Paperback"],
     productId: "1969659459",
     coverImage: "/covers/the-adversarys-prayer.jpg",
     coverWidth: 313,
@@ -154,6 +168,7 @@ export const books: Book[] = [
     short: "A Passover-related literary work.",
     long: "A published Passover-related work. Further descriptive details will be added when confirmed.",
     retailer: "https://www.amazon.com/God-That-Ate-Grass/dp/B0H6VW4QS4",
+    formats: ["Paperback"],
     productId: "B0H6VW4QS4",
     coverImage: "/covers/the-god-that-ate-grass.jpg",
     coverWidth: 334,
@@ -174,6 +189,7 @@ export const books: Book[] = [
     isbn: "1969659254",
     retailer:
       "https://www.amazon.com/QUANTUM-ETZ-CHAIM-KIAH-AVIYU/dp/1969659254",
+    formats: ["Paperback"],
     productId: "1969659254",
     coverImage: "/covers/quantum-etz-chaim.jpg",
     coverWidth: 334,
@@ -183,22 +199,22 @@ export const books: Book[] = [
     verification: verified(),
   },
   {
-    title: "INFINITE WAVE",
+    title: "THE INFINITE WAVE",
     slug: "infinite-wave",
     category: "Mystical Fiction",
     publicationStatus: "published",
     status: "Available",
     short: "A published work in Kiah Aviyu’s expanding literary library.",
-    long: "INFINITE WAVE is part of Kiah Aviyu’s growing body of published work. Additional descriptive details will be added when confirmed.",
-    isbn: "1969659688",
-    retailer: "https://www.amazon.com/INFINITE-WAVE-Kiah-Aviyu/dp/1969659688",
-    productId: "1969659688",
+    long: "THE INFINITE WAVE is part of Kiah Aviyu’s growing body of published work. Additional descriptive details will be added when confirmed.",
+    formats: ["Paperback"],
+    retailer: "https://www.amazon.com/dp/B0HW8SLNLL",
+    productId: "B0HW8SLNLL",
     coverImage: "/covers/infinite-wave.jpg",
     coverWidth: 334,
     coverHeight: 500,
     coverStyle: "wave",
-    seo: "INFINITE WAVE by Kiah Aviyu.",
-    verification: verified(),
+    seo: "THE INFINITE WAVE by Kiah Aviyu.",
+    verification: { ...verified(), title: "owner-confirmed", cover: "previous-approved-cover" },
   },
   {
     title: "TIFERET",
@@ -210,6 +226,7 @@ export const books: Book[] = [
     long: "TIFERET is part of Kiah Aviyu’s growing body of published work. Additional descriptive details will be added when confirmed.",
     isbn: "1969659394",
     retailer: "https://www.amazon.com/TIFERET-Kiah-Aviyu/dp/1969659394",
+    formats: ["Paperback"],
     productId: "1969659394",
     coverImage: "/covers/tiferet.jpg",
     coverWidth: 334,
@@ -218,13 +235,100 @@ export const books: Book[] = [
     seo: "TIFERET by Kiah Aviyu.",
     verification: verified(),
   },
+  {
+    title: "The First Shardling",
+    author: "Richard Allen Lee",
+    slug: "the-first-shardling",
+    category: "Speculative Fiction",
+    publicationStatus: "published",
+    status: "Available",
+    short: "A supernatural thriller about an ancient presence that manipulates human thought.",
+    long: "Elijah Lewin confronts a hidden influence that feeds on fear, resentment and division. The story explores discernment, human freedom and the unseen consequences of destructive choices.",
+    isbn: "9798192395905",
+    formats: ["Paperback"],
+    retailer: "https://www.amazon.com/dp/B0HL9KMJ3R",
+    productId: "B0HL9KMJ3R",
+    sourceUrl: "https://www.thriftbooks.com/w/the-first-shardling_richard-allen-lee/60867472/",
+    coverImage: "",
+    coverWidth: 0,
+    coverHeight: 0,
+    coverStyle: "text",
+    seo: "The First Shardling by Richard Allen Lee.",
+    verification: booksellerVerified,
+  },
+  {
+    title: "The Last Prime Before Dawn",
+    author: "Richard Allen Lee",
+    slug: "the-last-prime-before-dawn",
+    category: "Literary Fiction",
+    publicationStatus: "published",
+    status: "Available",
+    short: "A reflective novel connecting early computing, military life and memory.",
+    long: "An AI arithmetic error recalls a former airman’s experiences with early computers and mysterious patterns. The novel moves between the late 1980s and the AI era, exploring memory, evidence and uncertainty.",
+    isbn: "9798149520640",
+    formats: ["Paperback"],
+    retailer: "https://www.amazon.com/dp/B0HV2WDDNZ",
+    productId: "B0HV2WDDNZ",
+    sourceUrl: "https://www.thriftbooks.com/w/the-last-prime-before-dawn_richard-allen-lee/61151890/",
+    coverImage: "",
+    coverWidth: 0,
+    coverHeight: 0,
+    coverStyle: "text",
+    seo: "The Last Prime Before Dawn by Richard Allen Lee.",
+    verification: booksellerVerified,
+  },
+  {
+    title: "The Last Minyan on Mars",
+    author: "Richard Allen Lee",
+    slug: "the-last-minyan-on-mars",
+    category: "Science Fiction",
+    publicationStatus: "published",
+    status: "Available",
+    short: "Nine survivors confront a mysterious response on a nearly abandoned Martian colony.",
+    long: "After a plague and evacuation leave nine survivors on Mars, a familiar ritual produces an unexpected response. The story brings faith, loss and mystery into a setting of isolation on another world.",
+    isbn: "9798148245193",
+    formats: ["Paperback"],
+    retailer: "https://www.amazon.com/dp/B0HV2DPRRM",
+    productId: "B0HV2DPRRM",
+    sourceUrl: "https://www.thriftbooks.com/w/the-last-minyan-on-mars_richard-allen-lee/61149132/",
+    coverImage: "",
+    coverWidth: 0,
+    coverHeight: 0,
+    coverStyle: "text",
+    seo: "The Last Minyan on Mars by Richard Allen Lee.",
+    verification: booksellerVerified,
+  },
+  {
+    title: "It Is Not AI",
+    author: "Richard Allen Lee and Havari Silverstorm",
+    slug: "it-is-not-ai",
+    category: "Speculative Fiction",
+    publicationStatus: "published",
+    status: "Available",
+    short: "An investigator encounters enigmatic Hebrew symbols and an unexpected computer record.",
+    long: "Daniel Mercer investigates a puzzling document and computer records that challenge his methods of separating evidence from invention.",
+    isbn: "9798147665978",
+    formats: ["Paperback"],
+    retailer: "https://www.amazon.com/dp/B0HTDJ7WWG",
+    productId: "B0HTDJ7WWG",
+    sourceUrl: "https://www.thriftbooks.com/w/it-is-not-ai_richard-allen-lee_havari-silverstorm/61167474/",
+    coverImage: "",
+    coverWidth: 0,
+    coverHeight: 0,
+    coverStyle: "text",
+    seo: "It Is Not AI by Richard Allen Lee.",
+    verification: booksellerVerified,
+  },
 ];
+
+export const flagshipBook = books.find((book) => book.featured) ?? books[0];
 
 export const findBook = (slug: string) =>
   books.find((book) => book.slug === slug);
 
 export const site = {
-  name: "Kiah Aviyu",
+  name: penName,
+  authorName,
   hebrew: "קיה אביעו",
   domain: "https://kiahaviyu.com",
   amazon: "https://www.amazon.com/s?k=kiah+aviyu",

@@ -1,17 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  BookCard,
   BookCover,
   HebrewName,
   Newsletter,
   Shell,
   StructuredData,
 } from "../components/site";
-import { books, news, projects, site } from "../lib/content";
+import { authorIdentity, flagshipBook, news, projects, site } from "../lib/content";
 
 export default function Home() {
-  const featured = books[0];
+  const featured = flagshipBook;
   return (
     <Shell>
       <StructuredData
@@ -21,8 +20,8 @@ export default function Home() {
             {
               "@type": "Person",
               "@id": `${site.domain}/#author`,
-              name: site.name,
-              alternateName: site.hebrew,
+              name: site.authorName,
+              alternateName: [site.name, site.hebrew],
               url: site.domain,
             },
             {
@@ -53,23 +52,16 @@ export default function Home() {
         <div className="hero-copy">
           <p className="kicker">Author · Mystical Fiction · Living Library</p>
           <HebrewName />
-          <h1>
-            Welcome to
-            <br />
-            the <em>Gate.</em>
-          </h1>
-          <p>
-            Kiah Aviyu writes connected works of story, Hebrew symbolism,
-            metaphysical inquiry, and speculative imagination—a living literary
-            library of books, gates, trees, and light.
-          </p>
+          <h1>{featured.title}</h1>
+          <p>{featured.short}</p>
+          <p>{authorIdentity}</p>
           <div className="button-row">
-            <Link className="button gold" href="/books">
-              Shop all books
-            </Link>
-            <a className="button ghost" href={featured.retailer} target="_blank" rel="noopener noreferrer">
-              Featured book on Amazon
+            <a className="button gold" href={featured.retailer} target="_blank" rel="noopener noreferrer">
+              Buy Merkevet Ha’El on Amazon
             </a>
+            <Link className="button ghost" href={`/books/${featured.slug}`}>
+              Discover the book
+            </Link>
           </div>
           <p className="torah">
             <HebrewName /> • Torah First
@@ -88,7 +80,7 @@ export default function Home() {
             <p>{featured.long}</p>
             <div className="button-row">
               <a className="button gold" href={featured.retailer} target="_blank" rel="noopener noreferrer">
-                Shop featured book
+                Buy Merkevet Ha’El on Amazon
               </a>
               <Link className="arrow-link" href={`/books/${featured.slug}`}>
                 About this book
@@ -101,17 +93,10 @@ export default function Home() {
       <section className="catalog-preview section-pad">
         <div className="section-heading">
           <div>
-            <p className="kicker">The bookstore</p>
-            <h2>Explore the complete book catalog.</h2>
+            <h2>Books by Kiah Aviyu and Richard Allen Lee</h2>
+            <p>Explore the full catalog, including fiction published under Richard Allen Lee’s own name.</p>
           </div>
-          <Link className="arrow-link" href="/books">
-            View the full catalog →
-          </Link>
-        </div>
-        <div className="book-grid">
-          {books.map((b) => (
-            <BookCard book={b} key={b.slug} />
-          ))}
+          <Link className="arrow-link" href="/books">Browse all books</Link>
         </div>
       </section>
 

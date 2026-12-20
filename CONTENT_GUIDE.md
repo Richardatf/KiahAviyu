@@ -44,3 +44,7 @@ Elijah Blaze. Keep unpublished manuscripts out of the public catalog. For every
 new sale listing, collect the exact title, pen name, live Amazon product URL or
 ASIN, format, approved edition-specific cover, and publication confirmation.
 Do not infer that a finished manuscript or KDP-ready cover is a live listing.
+
+## Author identity and additional titles
+
+Kiah Aviyu is the pen name of Richard Allen Lee. Use the exact release byline on each title; the default is Kiah Aviyu. The four additional paperbacks use independently corroborated bookseller records with the Amazon product identifiers listed there. The direct Amazon URLs are constructed from those IDs; live Amazon availability could not be checked. Keep the source URL and use a title-only panel until approved cover art is supplied.
