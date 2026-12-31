@@ -1749,44 +1749,6 @@ footer {
   .catalog-campaign > .button { width: 100%; justify-content: center; }
 }
 
-/* The series trailer: no autoplay, responsive native controls, local assets. */
-.forgotten-trailer {
-  background: #111b27;
-  color: var(--ivory);
-  border-block: 1px solid #c9a36a55;
-}
-.forgotten-trailer-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
-  gap: clamp(22px, 4vw, 58px);
-  align-items: center;
-  max-width: 1400px;
-  margin: auto;
-}
-.forgotten-trailer-copy h2 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.06; }
-.forgotten-trailer-copy .kicker { color: var(--gold); }
-.forgotten-trailer-note { font-size: .86rem; color: #d7d1c1; }
-.forgotten-trailer-media { min-width: 0; }
-.forgotten-trailer-media video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: #030609;
-  border: 1px solid #c9a36a66;
-  border-radius: 4px;
-}
-.forgotten-transcript {
-  margin-top: 14px;
-  font-size: .88rem;
-  color: #e8e1d2;
-}
-.forgotten-transcript summary { cursor: pointer; color: var(--gold); }
-.forgotten-transcript li { margin: .65em 0; }
-@media (max-width: 760px) {
-  .forgotten-trailer-inner { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* Keep the existing home hero and nonprofit callout contained on narrow phones. */
 @media (max-width: 700px) {
   .home-hero { grid-template-columns: minmax(0, 1fr); }

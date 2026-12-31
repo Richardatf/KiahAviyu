@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ForgottenStarTrailer } from "../../components/forgotten-star-trailer";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -329,7 +328,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
                 <h2 id="saga-shelf-title">The Forgotten Star Saga</h2>
                 <p>Seven novels in reading order. Books VI and VII are coming soon.</p>
               </div>
-              <Link className="button gold" href="/series/forgotten-star">Watch the series trailer</Link>
+              <Link className="button gold" href="/series/forgotten-star">Explore the seven-book saga</Link>
             </div>
             <div className="book-grid catalog">
               {saga.map((b) => <BookCard key={b.slug} book={b} />)}
@@ -395,7 +394,6 @@ export default async function RoutePage({ params, searchParams }: Props) {
           currentPath={`/series/${s.slug}`}
         />
         <PageHero kicker="Series & worlds" title={s.title} intro={s.short} />
-        {s.slug === "forgotten-star" && <ForgottenStarTrailer seriesPage />}
         <section className="book-grid catalog section-pad">
           {entries.length ? (
             entries.map((b) => <BookCard book={b} key={b.slug} />)
