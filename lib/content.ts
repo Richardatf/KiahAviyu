@@ -1115,7 +1115,7 @@ export const series = [
     slug: "forgotten-star",
     title: "The Forgotten Star Saga",
     short:
-      "Daniel Vale’s science-fiction adventure across the scarlet world and beyond. Discover the trailer, the seven-volume reading order, and the complete collection. Books I–V are published or author-confirmed, and Books VI and VII are coming soon.",
+      "Daniel Vale’s science-fiction adventure across the scarlet world and beyond. Discover the seven-volume reading order and the complete collection. Books I–V are published or author-confirmed, and Books VI and VII are coming soon.",
   },
 ];
 

@@ -262,7 +262,7 @@ test("known reading order matches series exactly", async () => {
   );
 });
 
-test("the seven-volume saga, collection and trailer retain verified local assets", async () => {
+test("the seven-volume saga and collection retain only authorized catalog assets", async () => {
   const { books } = await import("../lib/content.ts");
   const saga = books.filter(b => b.series === "The Forgotten Star Saga");
   assert.equal(saga.length, 8);
@@ -270,16 +270,18 @@ test("the seven-volume saga, collection and trailer retain verified local assets
   const collection = saga.find(b => b.slug === "forgotten-star-complete-collection");
   assert.equal(collection.status, "Manuscript");
   assert.equal(collection.retailer, "");
+  assert.deepEqual(saga.filter(b => b.retailer).map(b => b.productId), [
+    "B0HW6J8VBJ", "B0HWL3F48T", "B0HX2KL9YJ", "B0HXZCRSF2", "B0HY19FYR6"
+  ]);
   for (const file of ["forgotten-star-series-trailer.mp4", "forgotten-star-series-poster.jpg", "forgotten-star-series-trailer.vtt"]) {
-    await access(new URL("../public/media/" + file, import.meta.url));
+    await assert.rejects(access(new URL("../public/media/" + file, import.meta.url)), { code: "ENOENT" });
   }
-  const component = await read("components/forgotten-star-trailer.tsx");
-  assert.match(component, /<video[^>]*controls[^>]*preload="metadata"/);
-  assert.doesNotMatch(component, /autoPlay/);
-  assert.match(component, /kind="captions"/);
-  assert.match(component, /<details/);
-  assert.match(await read("app/page.tsx"), /<ForgottenStarTrailer/);
-  assert.match(await read("app/[...path]/page.tsx"), /<ForgottenStarTrailer seriesPage/);
+  await assert.rejects(access(new URL("../components/forgotten-star-trailer.tsx", import.meta.url)), { code: "ENOENT" });
+  for (const file of ["app/page.tsx", "app/[...path]/page.tsx", "lib/content.ts", "app/globals.css", "netlify.toml"]) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /ForgottenStarTrailer|forgotten-star-series-(?:trailer|poster)|forgotten-trailer|series trailer/i);
+  }
+  assert.match(await read("app/[...path]/page.tsx"), /Explore the seven-book saga/);
 });
 
 test("the catalog separates the saga and identifies two forthcoming volumes", async () => {

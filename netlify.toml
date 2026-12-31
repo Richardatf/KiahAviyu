@@ -10,15 +10,3 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
   included_files = ["dist/server/**"]
-
-
-# Trailer assets are static and locally hosted; keep playback MIME explicit.
-[[headers]]
-  for = "/media/forgotten-star-series-trailer.mp4"
-  [headers.values]
-    Content-Type = "video/mp4"
-
-[[headers]]
-  for = "/media/forgotten-star-series-trailer.vtt"
-  [headers.values]
-    Content-Type = "text/vtt; charset=utf-8"
