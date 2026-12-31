@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ForgottenStarTrailer } from "../components/forgotten-star-trailer";
 import Image from "next/image";
 import {
   BookCover,
@@ -89,6 +90,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <ForgottenStarTrailer />
 
       <section className="catalog-preview section-pad">
         <div className="section-heading">

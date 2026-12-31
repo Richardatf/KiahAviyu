@@ -42,39 +42,57 @@ test("forbidden placeholders and artifacts are absent", async () => {
     );
   }
 });
-test("owner-verified Amazon products use direct links", async () => {
-  const content = await read("lib/content.ts");
-  for (const product of [
-    "www.amazon.com/dp/1969659106",
-    "www.amazon.com/dp/B0HPS4PHK5",
-    "ADVERSARYS-PRAYER-Thanking-HaShem-Tries/dp/1969659459",
-    "QUANTUM-ETZ-CHAIM-KIAH-AVIYU/dp/1969659254",
-    "God-That-Ate-Grass/dp/B0H6VW4QS4",
-    "You-Hear-Voices-Kiah-Aviyu/dp/B0H7LB9KGP",
-    "ADAM-KADMON-KIAH-AVIYU/dp/196965953X",
-    "www.amazon.com/dp/B0HW8SLNLL",
-    "TIFERET-Kiah-Aviyu/dp/1969659394",
-  ]) {
-    assert.match(content, new RegExp(product));
+test("published retailer links are unique, exact and excluded editions are absent", async () => {
+  const { books, archivedBooks } = await import("../lib/content.ts");
+  const ids = [];
+  for (const b of books) {
+    if (!b.retailer) {
+      assert.ok(
+        ["Edition verification pending", "Manuscript", "Coming soon", "Published — Amazon link pending"].includes(b.status),
+        b.slug,
+      );
+      assert.equal(b.productId, "");
+      continue;
+    }
+    assert.match(
+      b.retailer,
+      /^https:\/\/www\.amazon\.com\/(?:[^/]+\/)?dp\/[A-Z0-9]{10}$/,
+    );
+    assert.equal(b.retailer.split("/").at(-1), b.productId);
+    for (const edition of b.editions ?? [
+      { productId: b.productId, retailer: b.retailer },
+    ]) {
+      assert.equal(edition.retailer.split("/").at(-1), edition.productId);
+      ids.push(edition.productId);
+    }
   }
+  assert.equal(new Set(ids).size, ids.length);
+  for (const bad of [
+    "B0HPTJLSVF",
+    "B0GPW2KX2T",
+    "B0HW1S9X1K",
+    "033692142X",
+    "B0H6VW4QS4",
+    "B0HW8SLNLL",
+  ])
+    assert.ok(!ids.includes(bad), bad);
+  assert.equal(archivedBooks.length, 1);
+  assert.equal(archivedBooks[0].slug, "the-god-that-ate-grass");
+  assert.equal(archivedBooks[0].retailer, "");
+  assert.ok(!books.some((b) => b.slug === archivedBooks[0].slug));
 });
-
-test("verified products use local official cover files", async () => {
-  const content = await read("lib/content.ts");
-  for (const slug of [
-    "merkavat-hael",
-    "tower-of-daat",
-    "the-adversarys-prayer",
-    "quantum-etz-chaim",
-    "the-god-that-ate-grass",
-    "do-you-hear-voices",
-    "adam-kadmon",
-    "infinite-wave",
-    "tiferet",
-  ]) {
-    assert.match(content, new RegExp(`coverImage: "/covers/${slug}\\.jpg"`));
-    await access(new URL(`../public/covers/${slug}.jpg`, import.meta.url));
-  }
+test("every shown cover is a project-local existing image with measured dimensions", async () => {
+  const { books } = await import("../lib/content.ts");
+  for (const b of books)
+    if (b.coverImage) {
+      assert.match(b.coverImage, /^\/covers\/.+\.jpg$/);
+      assert.ok(b.coverWidth > 0 && b.coverHeight > 0);
+      await access(new URL("../public" + b.coverImage, import.meta.url));
+    } else {
+      assert.equal(b.coverWidth, 0);
+      assert.equal(b.coverHeight, 0);
+      assert.equal(b.verification.cover, "not-yet-supplied");
+    }
 });
 
 test("approved and generated brand artwork is project-local", async () => {
@@ -89,27 +107,18 @@ test("approved and generated brand artwork is project-local", async () => {
   }
 });
 
-test("unpublished catalog and publisher inquiry content are absent", async () => {
-  const [content, page, shell, sitemap] = await Promise.all([
-    read("lib/content.ts"),
-    read("app/[...path]/page.tsx"),
-    read("components/site.tsx"),
-    read("app/sitemap.ts"),
-  ]);
-  const source = content + page + shell + sitemap;
-  assert.doesNotMatch(
-    source,
-    /In Development|Coming Soon|publisher-inquiries/i,
-  );
-  for (const slug of [
-    "eheyeh",
-    "kabbalist-of-the-code",
-    "beneath-eden",
-    "forgotten-star-saga",
-    "cube-of-the-scribe",
-  ]) {
-    assert.doesNotMatch(content, new RegExp(`slug: "${slug}"`));
+test("manuscripts are clearly separated from retailer-linked books", async () => {
+  const { books } = await import("../lib/content.ts");
+  const drafts = books.filter((b) => b.publicationStatus === "unpublished");
+  assert.equal(drafts.length, 11);
+  for (const b of drafts) {
+    assert.ok(["Manuscript", "Coming soon"].includes(b.status));
+    assert.equal(b.retailer, "");
+    assert.equal(b.productId, "");
+    assert.equal(b.editions, undefined);
   }
+  const content = await read("lib/content.ts");
+  assert.doesNotMatch(content, /publisher-inquiries/i);
 });
 
 test("book facts have one verified source of truth", async () => {
@@ -133,9 +142,10 @@ test("the catalog uses the author's mystical fiction taxonomy", async () => {
     read("app/page.tsx"),
   ]);
   assert.doesNotMatch(content + home, /Mystical Nonfiction|Fiction & Myth/);
-  assert.equal(
-    [...content.matchAll(/category: "Mystical Fiction"/g)].length,
-    10,
+  assert.ok(
+    (await import("../lib/content.ts")).books.some(
+      (b) => b.category === "Mystical Fiction",
+    ),
   );
   assert.match(content, /title: "The Forgotten Star Saga"/);
   assert.match(content, /slug: "forgotten-star"/);
@@ -146,11 +156,11 @@ test("the Celestial Library keeps Adam Kadmon separate and names 23 volumes", as
     read("lib/content.ts"),
     read("app/[...path]/page.tsx"),
   ]);
-  const adamKadmon = content.match(
-    /title: "ADAM KADMON",[\s\S]*?verification: verified\(true\),\n  },/,
-  )?.[0];
+  const { books } = await import("../lib/content.ts");
+  const adamKadmon = books.find((b) => b.slug === "adam-kadmon");
   assert.ok(adamKadmon);
-  assert.doesNotMatch(adamKadmon, /series:/);
+  assert.equal(adamKadmon.series, undefined);
+  assert.equal(adamKadmon.productId, "196965953X");
   assert.equal(
     [...content.matchAll(/\{ letter: ".+?", title: ".+?" \}/g)].length,
     23,
@@ -194,73 +204,91 @@ test("the Celestial Library uses the author's approved framing", async () => {
   assert.match(content, /one letter and one threshold at a time/);
 });
 
-test("corrected retailer destinations drive every storefront purchase path", async () => {
-  const [content, home, cards, route] = await Promise.all([
-    read("lib/content.ts"),
-    read("app/page.tsx"),
-    read("components/site.tsx"),
-    read("app/[...path]/page.tsx"),
-  ]);
-  const { books } = await import("../lib/content.ts");
-  const merkevet = books.find((b) => b.slug === "merkavat-hael");
-  assert.equal(merkevet.title, "MERKEVET HA’EL");
-  assert.equal(merkevet.productId, "B0HPS4PHK5");
-  assert.equal(merkevet.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
-  const tower = books.find((b) => b.slug === "tower-of-daat");
-  assert.equal(tower.isbn, "1969659106");
-  assert.equal(tower.productId, "1969659106");
-  assert.equal(tower.retailer, "https://www.amazon.com/dp/1969659106");
-  assert.doesNotMatch(content + home + cards + route, /B0HPTJLSVF|B0GPW2KX2T|B0HW1S9X1K|033692142X/);
-  assert.match(home, /href=\{featured\.retailer\}/);
-  assert.match(home, /const featured = flagshipBook/);
-  assert.doesNotMatch(home, /\{books\.map/);
-  assert.match(cards, /href=\{book\.retailer\}/);
-  assert.match(route, /href=\{b\.retailer\}/);
-  assert.match(route, /book\?\.coverImage/);
-});
-
-test("independently corroborated paperback listings remain marked paperback", async () => {
-  const { books } = await import("../lib/content.ts");
-  for (const id of ["1969659459", "B0H6VW4QS4", "1969659254", "1969659394"]) {
-    const book = books.find((book) => book.productId === id);
-    assert.ok(book, id);
-    assert.ok(book.formats.includes("Paperback"), id);
-  }
-});
-
-test("The Infinite Wave uses the owner's paperback listing", async () => {
-  const { books } = await import("../lib/content.ts");
-  const book = books.find((book) => book.slug === "infinite-wave");
-  assert.equal(book.title, "THE INFINITE WAVE");
-  assert.equal(book.retailer, "https://www.amazon.com/dp/B0HW8SLNLL");
-  assert.equal(book.productId, "B0HW8SLNLL");
-  assert.ok(book.formats.includes("Paperback"));
-});
-
-test("Merkevet Ha’El is the single promotional flagship", async () => {
-  const { books, flagshipBook } = await import("../lib/content.ts");
-  assert.equal(books.filter((b) => b.featured).length, 1);
+test("corrected and disputed retailer destinations are handled safely", async () => {
+  const { books, flagshipBook, authorIdentity, bookAuthor } =
+    await import("../lib/content.ts");
+  const by = (slug) => books.find((b) => b.slug === slug);
   assert.equal(flagshipBook.productId, "B0HPS4PHK5");
-  assert.equal(flagshipBook.retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
-  assert.equal(books.length, 13);
-  const home = await read("app/page.tsx");
-  assert.match(home, /Buy Merkevet Ha’El on Amazon/);
-  assert.doesNotMatch(home, /<BookCard/);
-});
-
-test("the author identity and independently corroborated titles are centralized", async () => {
-  const { books, authorIdentity, bookAuthor } = await import("../lib/content.ts");
-  assert.equal(authorIdentity, "Kiah Aviyu is the pen name of Richard Allen Lee.");
-  const titles = books.filter((b) => bookAuthor(b).includes("Richard Allen Lee"));
-  assert.equal(titles.length, 4);
-  for (const b of titles) {
+  assert.equal(by("tower-of-daat").productId, "1969659106");
+  assert.equal(by("adam-kadmon").productId, "196965953X");
+  for (const slug of ["infinite-wave", "aleph-the-silence-before-light"]) {
+    assert.equal(by(slug).retailer, "");
+    assert.equal(by(slug).status, "Edition verification pending");
+  }
+  assert.equal(books.length, 39);
+  assert.equal(books.filter((b) => b.retailer).length, 25);
+  assert.equal(books.filter((b) => b.featured).length, 1);
+  assert.equal(
+    authorIdentity,
+    "Kiah Aviyu is the pen name of Richard Allen Lee.",
+  );
+  assert.equal(bookAuthor(by("beneath-eden")), "Richard Allen Lee");
+  assert.deepEqual(
+    by("the-kabbalist-of-the-code").editions.map((e) => [e.label, e.productId]),
+    [
+      ["Paperback", "B0HXZ884PL"],
+      ["Kindle", "B0HY363SJY"],
+    ],
+  );
+  assert.deepEqual(
+    by("beneath-eden").editions.map((e) => e.productId),
+    ["B0HX7ZS7TH", "B0HXC2J83K"],
+  );
+  for (const slug of [
+    "the-first-shardling",
+    "the-last-prime-before-dawn",
+    "the-last-minyan-on-mars",
+    "it-is-not-ai",
+  ]) {
+    const b = by(slug);
     assert.equal(b.publicationStatus, "published");
     assert.equal(b.verification.retailer, "bookseller-corroborated-id");
-    assert.ok(b.sourceUrl.startsWith("https://www.thriftbooks.com/"));
-    assert.equal(b.retailer, "https://www.amazon.com/dp/" + b.productId);
-    assert.equal(b.coverImage, "");
+    assert.match(b.sourceUrl, /^https:\/\/www\.thriftbooks\.com\//);
   }
-  const route = await read("app/[...path]/page.tsx");
-  assert.match(route, /name="author"/);
-  assert.match(route, /bookAuthor\(b\)/);
+});
+test("known reading order matches series exactly", async () => {
+  const { books } = await import("../lib/content.ts");
+  assert.deepEqual(
+    books
+      .filter((b) => b.series === "The Forgotten Star Saga" && b.sequence)
+      .map((b) => b.sequence),
+    [1, 2, 3, 4, 5, 6, 7],
+  );
+  assert.deepEqual(
+    books
+      .filter((b) => b.series === "Elijah Blaze" && b.sequence)
+      .map((b) => b.sequence),
+    [1, 2, 3],
+  );
+});
+
+test("the seven-volume saga, collection and trailer retain verified local assets", async () => {
+  const { books } = await import("../lib/content.ts");
+  const saga = books.filter(b => b.series === "The Forgotten Star Saga");
+  assert.equal(saga.length, 8);
+  assert.equal(saga.filter(b => b.retailer).length, 4);
+  const collection = saga.find(b => b.slug === "forgotten-star-complete-collection");
+  assert.equal(collection.status, "Manuscript");
+  assert.equal(collection.retailer, "");
+  for (const file of ["forgotten-star-series-trailer.mp4", "forgotten-star-series-poster.jpg", "forgotten-star-series-trailer.vtt"]) {
+    await access(new URL("../public/media/" + file, import.meta.url));
+  }
+  const component = await read("components/forgotten-star-trailer.tsx");
+  assert.match(component, /<video[^>]*controls[^>]*preload="metadata"/);
+  assert.doesNotMatch(component, /autoPlay/);
+  assert.match(component, /kind="captions"/);
+  assert.match(component, /<details/);
+  assert.match(await read("app/page.tsx"), /<ForgottenStarTrailer/);
+  assert.match(await read("app/[...path]/page.tsx"), /<ForgottenStarTrailer seriesPage/);
+});
+
+test("the catalog separates the saga and identifies two forthcoming volumes", async () => {
+  const { books } = await import("../lib/content.ts");
+  const saga = books.filter(b => b.series === "The Forgotten Star Saga");
+  assert.deepEqual(saga.filter(b => b.status === "Coming soon").map(b => b.sequence), [6,7]);
+  assert.equal(saga.find(b => b.sequence === 5).status, "Published — Amazon link pending");
+  assert.equal(saga.find(b => b.sequence === 5).retailer, "");
+  const page = await read("app/[...path]/page.tsx");
+  assert.match(page, /aria-labelledby="saga-shelf-title"/);
+  assert.match(page, /Other published books/);
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ForgottenStarTrailer } from "../../components/forgotten-star-trailer";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -15,6 +16,7 @@ import {
   StructuredData,
 } from "../../components/site";
 import {
+  archivedBooks,
   authorIdentity,
   authorName,
   bookAuthor,
@@ -64,10 +66,15 @@ const titleFor = (path: string[]) =>
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { path } = await params;
   const title = titleFor(path);
+  if (path[0] === "books" && archivedBooks.some((b) => b.slug === path[1]))
+    return { title, robots: { index: false, follow: true } };
   if (!title) return {};
   const book = path[0] === "books" && path[1] ? findBook(path[1]) : undefined;
   return {
     title,
+    ...(book?.publicationStatus === "unpublished"
+      ? { robots: { index: false, follow: true } }
+      : {}),
     description: book?.seo ?? `${title} — Kiah Aviyu’s Living Library.`,
     alternates: { canonical: `/${path.join("/")}` },
     openGraph: {
@@ -76,9 +83,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [
         {
           url: book?.coverImage || "/brand/living-gate-hero.jpg",
-          width: book?.coverWidth ?? 1672,
-          height: book?.coverHeight ?? 941,
-          alt: book ? `${book.title} book cover` : "A luminous navy-and-gold gateway opening from a book",
+          width: book?.coverWidth || 1672,
+          height: book?.coverHeight || 941,
+          alt: book
+            ? `${book.title} book cover`
+            : "A luminous navy-and-gold gateway opening from a book",
         },
       ],
     },
@@ -99,11 +108,28 @@ export default async function RoutePage({ params, searchParams }: Props) {
   if (root === "books" && slug) {
     const b = findBook(slug);
     if (!b) notFound();
+    if (archivedBooks.some((book) => book.slug === slug))
+      return (
+        <Shell>
+          <PageHero
+            kicker="Library"
+            title={b.title}
+            intro="This title is not included in the current bookstore."
+          />
+          <section className="section-pad">
+            <Link className="button gold" href="/books">
+              Browse the current library
+            </Link>
+          </section>
+        </Shell>
+      );
     const related = books
       .filter(
         (x) =>
           x.slug !== b.slug &&
-          ((b.series && x.series === b.series) || x.category === b.category),
+          (b.series === "The Forgotten Star Saga"
+            ? x.series === b.series
+            : x.series !== "The Forgotten Star Saga" && ((b.series && x.series === b.series) || x.category === b.category)),
       )
       .slice(0, 3);
     return (
@@ -125,7 +151,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
               <p>
                 <strong>Series:</strong>{" "}
                 <Link
-                  href={`/series/${series.find((s) => b.series?.startsWith(s.title.split(" ")[0]))?.slug ?? "celestial-library"}`}
+                  href={`/series/${series.find((s) => b.series === s.title)?.slug ?? "celestial-library"}`}
                 >
                   {b.series}
                 </Link>
@@ -141,23 +167,46 @@ export default async function RoutePage({ params, searchParams }: Props) {
                 <strong>ISBN:</strong> {b.isbn}
               </p>
             )}
-            <div className="button-row">
-              {b.retailer ? (
+            <div className="button-row" id="editions">
+              {b.editions?.length ? (
+                b.editions.map((edition) => (
+                  <a
+                    key={edition.productId}
+                    className="button gold"
+                    href={edition.retailer}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {edition.label.includes("Amazon")
+                      ? edition.label
+                      : `${edition.label} on Amazon`}
+                  </a>
+                ))
+              ) : b.retailer ? (
                 <a
                   className="button gold"
                   href={b.retailer}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
-                  {b.slug === flagshipBook.slug ? "Buy Merkevet Ha’El on Amazon" : "Shop on Amazon"}
+                  Find on Amazon
                 </a>
               ) : (
-                <p className="availability">
-                  Retailer information will appear when confirmed.
-                </p>
+                <p className="availability">Retail link not yet verified.</p>
               )}
             </div>
-            {b.sourceUrl && <p><a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">Paperback listing and bibliographic details</a></p>}
+            {b.retailer && (
+              <p className="meta">
+                Prices, formats and stock are confirmed by the retailer.
+              </p>
+            )}
+            {b.sourceUrl && (
+              <p>
+                <a href={b.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  Paperback bookseller listing and bibliographic details
+                </a>
+              </p>
+            )}
           </div>
           <StructuredData
             data={{
@@ -166,12 +215,23 @@ export default async function RoutePage({ params, searchParams }: Props) {
               "@id": `${site.domain}/books/${b.slug}#book`,
               name: b.title,
               alternateName: b.subtitle,
-              author: b.author?.includes(" and ") ? [{ "@type": "Person", name: authorName }, { "@type": "Person", name: "Havari Silverstorm" }] : { "@type": "Person", name: bookAuthor(b), "@id": `${site.domain}/#author` },
+              author: b.author?.includes(" and ")
+                ? [
+                    { "@type": "Person", name: authorName },
+                    { "@type": "Person", name: "Havari Silverstorm" },
+                  ]
+                : {
+                    "@type": "Person",
+                    name: bookAuthor(b),
+                    "@id": `${site.domain}/#author`,
+                  },
               isbn: b.isbn,
               bookFormat: b.formats?.join(", "),
               image: b.coverImage ? `${site.domain}${b.coverImage}` : undefined,
               inLanguage: "en",
-              sameAs: b.retailer,
+              sameAs:
+                b.editions?.map((edition) => edition.retailer) ??
+                (b.retailer || undefined),
               url: `${site.domain}/books/${b.slug}`,
             }}
           />
@@ -183,14 +243,14 @@ export default async function RoutePage({ params, searchParams }: Props) {
             </Link>
           </section>
         ) : (
-        <section className="related section-pad">
-          <h2>Related books</h2>
-          <div className="book-grid">
-            {related.map((x) => (
-              <BookCard book={x} key={x.slug} />
-            ))}
-          </div>
-        </section>
+          <section className="related section-pad">
+            <h2>Related books</h2>
+            <div className="book-grid">
+              {related.map((x) => (
+                <BookCard book={x} key={x.slug} />
+              ))}
+            </div>
+          </section>
         )}
       </Shell>
     );
@@ -199,34 +259,43 @@ export default async function RoutePage({ params, searchParams }: Props) {
     const term = String(query.q ?? "").toLowerCase();
     const cat = String(query.category ?? "");
     const by = String(query.author ?? "");
+    const matches = (b: (typeof books)[number]) =>
+      (!term ||
+        `${b.title} ${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`
+          .toLowerCase().includes(term)) &&
+      (!cat || b.category === cat) &&
+      (!by || (by === authorName ? bookAuthor(b).includes(authorName) : bookAuthor(b) === by));
+    const saga = books
+      .filter((b) => b.series === "The Forgotten Star Saga" && matches(b))
+      .sort((a, b) => (a.sequence ?? 99) - (b.sequence ?? 99));
     const filtered = books.filter(
-      (b) =>
-        (!term ||
-          `${b.title} ${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`
-            .toLowerCase()
-            .includes(term)) &&
-        (!cat || b.category === cat) &&
-        (!by || (by === authorName ? bookAuthor(b).includes(authorName) : bookAuthor(b) === by)),
+      (b) => b.series !== "The Forgotten Star Saga" &&
+        b.publicationStatus === "published" && matches(b)
     );
     return (
       <Shell>
         <PageHero
           kicker="The catalog"
-          title="The Kiah Aviyu bookstore."
-          intro={`${authorIdentity} Explore books published under both names, and find your next read.`}
+          title="The Living Library."
+          intro={`${authorIdentity} Explore published books and manuscripts under both names. Retailer pages provide current formats, prices and stock.`}
         />
         <section className="catalog-campaign section-pad">
           <div>
             <h2>{flagshipBook.title}</h2>
             <p>{flagshipBook.long}</p>
           </div>
-          <a className="button gold" href={flagshipBook.retailer} target="_blank" rel="noopener noreferrer">
+          <a
+            className="button gold"
+            href={flagshipBook.retailer}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Shop featured book
           </a>
         </section>
         <form className="filters" action="/books">
           <label>
-            Search
+            Search the bookstore
             <input
               name="q"
               defaultValue={String(query.q ?? "")}
@@ -237,7 +306,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
             Category
             <select name="category" defaultValue={cat}>
               <option value="">All categories</option>
-              {[...new Set(books.map((b) => b.category))].map((x) => (
+              {[...new Set(books.filter((b) => b.publicationStatus === "published").map((b) => b.category))].map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
@@ -252,6 +321,29 @@ export default async function RoutePage({ params, searchParams }: Props) {
           </label>
           <button>Filter</button>
         </form>
+        {saga.length > 0 && (
+          <section className="section-pad saga-shelf" aria-labelledby="saga-shelf-title">
+            <div className="section-heading">
+              <div>
+                <p className="kicker">Science fiction · Planetary adventure</p>
+                <h2 id="saga-shelf-title">The Forgotten Star Saga</h2>
+                <p>Seven novels in reading order. Books VI and VII are coming soon.</p>
+              </div>
+              <Link className="button gold" href="/series/forgotten-star">Watch the series trailer</Link>
+            </div>
+            <div className="book-grid catalog">
+              {saga.map((b) => <BookCard key={b.slug} book={b} />)}
+            </div>
+          </section>
+        )}
+        <div className="section-heading section-pad other-books-title">
+          <div><p className="kicker">Explore the rest of the library</p><h2>Other published books</h2></div>
+        </div>
+        <p role="status" className="section-pad meta">
+          {filtered.length} published{" "}
+          {filtered.length === 1 ? "title" : "titles"} found outside the Forgotten Star Saga.
+          {!(term || cat || by) && " Manuscripts are listed separately below."}
+        </p>
         <section className="book-grid catalog section-pad">
           {filtered.length ? (
             filtered.map((b) => <BookCard book={b} key={b.slug} />)
@@ -262,17 +354,40 @@ export default async function RoutePage({ params, searchParams }: Props) {
             />
           )}
         </section>
+        {!(term || cat || by) && (
+          <section
+            className="section-pad"
+            aria-labelledby="manuscript-shelf-title"
+          >
+            <div className="section-heading">
+              <div>
+                <h2 id="manuscript-shelf-title">
+                  Manuscripts &amp; companion projects
+                </h2>
+                <p>
+                  Completed, prepared, or in-progress works with retail publication not yet
+                  verified. No purchase links are provided.
+                </p>
+              </div>
+            </div>
+            <div className="book-grid catalog">
+              {books
+                .filter((book) => book.publicationStatus === "unpublished" && book.series !== "The Forgotten Star Saga")
+                .map((book) => (
+                  <BookCard key={book.slug} book={book} />
+                ))}
+            </div>
+          </section>
+        )}
       </Shell>
     );
   }
   if (root === "series" && slug) {
     const s = findSeries(slug);
     if (!s) notFound();
-    const entries = books.filter((b) =>
-      b.series
-        ?.toLowerCase()
-        .includes(s.title.split(" ").slice(-2).join(" ").toLowerCase()),
-    );
+    const entries = books
+      .filter((b) => b.series === s.title)
+      .sort((a, b) => (a.sequence ?? 99) - (b.sequence ?? 99));
     return (
       <Shell>
         <Breadcrumbs
@@ -280,6 +395,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
           currentPath={`/series/${s.slug}`}
         />
         <PageHero kicker="Series & worlds" title={s.title} intro={s.short} />
+        {s.slug === "forgotten-star" && <ForgottenStarTrailer seriesPage />}
         <section className="book-grid catalog section-pad">
           {entries.length ? (
             entries.map((b) => <BookCard book={b} key={b.slug} />)
@@ -318,13 +434,13 @@ export default async function RoutePage({ params, searchParams }: Props) {
       <Shell>
         <PageHero
           kicker="The Living Library"
-          title="The Celestial Library of the 231 Gates"
+          title="The Celestial Library of the 231 Lights"
           intro="Twenty-three volumes form the literary architecture around the Gates. The Gates themselves have not yet been opened with public text."
         />
         <section className="library-manifesto section-pad">
           <div className="library-manifesto-heading">
             <p className="kicker">A journey through letter and relationship</p>
-            <h2>The Celestial Library of the 231 Gates</h2>
+            <h2>The Celestial Library of the 231 Lights</h2>
           </div>
           <div className="library-manifesto-copy">
             <p className="lead">{celestialLibraryOverview.opening}</p>
@@ -496,7 +612,14 @@ export default async function RoutePage({ params, searchParams }: Props) {
           />
           <div className="prose">
             <h2>One author, two names.</h2>
-            <p>Explore the books published under both names in the <Link href="/books">complete bookstore</Link>, or browse <Link href={`/books?author=${encodeURIComponent(authorName)}`}>Richard Allen Lee’s books</Link>.</p>
+            <p>
+              Explore the books published under both names in the{" "}
+              <Link href="/books">complete bookstore</Link>, or browse{" "}
+              <Link href={`/books?author=${encodeURIComponent(authorName)}`}>
+                Richard Allen Lee’s books
+              </Link>
+              .
+            </p>
             <p>
               Kiah Aviyu’s work attends to Hebrew letters as architecture and
               language, and to story as a disciplined space for questions about
@@ -712,12 +835,14 @@ export default async function RoutePage({ params, searchParams }: Props) {
   if (root === "search") {
     const q = String(query.q ?? "").trim();
     const hay = [
-      ...books.map((b) => ({
-        type: "Book",
-        title: b.title,
-        text: `${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`,
-        url: `/books/${b.slug}`,
-      })),
+      ...books
+        .filter((b) => b.publicationStatus === "published")
+        .map((b) => ({
+          type: "Book",
+          title: b.title,
+          text: `${b.subtitle ?? ""} ${b.short} ${bookAuthor(b)}`,
+          url: `/books/${b.slug}`,
+        })),
       ...series.map((s) => ({
         type: "Series",
         title: s.title,

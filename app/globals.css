@@ -539,8 +539,16 @@ main {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
+.book-cover.missing-cover {
+  background: #f2ecdf;
+  color: var(--midnight);
+  border: 1px dashed #b49a69;
+  box-shadow: none;
+}
+.book-cover.missing-cover small { color: #5b492d; }
+.book-cover.missing-cover strong { font-size: clamp(19px, 2vw, 31px); line-height: 1.15; }
 .book-cover small {
   font-size: 8px;
   letter-spacing: 0.22em;
@@ -1740,3 +1748,59 @@ footer {
 @media (max-width: 600px) {
   .catalog-campaign > .button { width: 100%; justify-content: center; }
 }
+
+/* The series trailer: no autoplay, responsive native controls, local assets. */
+.forgotten-trailer {
+  background: #111b27;
+  color: var(--ivory);
+  border-block: 1px solid #c9a36a55;
+}
+.forgotten-trailer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: clamp(22px, 4vw, 58px);
+  align-items: center;
+  max-width: 1400px;
+  margin: auto;
+}
+.forgotten-trailer-copy h2 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.06; }
+.forgotten-trailer-copy .kicker { color: var(--gold); }
+.forgotten-trailer-note { font-size: .86rem; color: #d7d1c1; }
+.forgotten-trailer-media { min-width: 0; }
+.forgotten-trailer-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #030609;
+  border: 1px solid #c9a36a66;
+  border-radius: 4px;
+}
+.forgotten-transcript {
+  margin-top: 14px;
+  font-size: .88rem;
+  color: #e8e1d2;
+}
+.forgotten-transcript summary { cursor: pointer; color: var(--gold); }
+.forgotten-transcript li { margin: .65em 0; }
+@media (max-width: 760px) {
+  .forgotten-trailer-inner { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the existing home hero and nonprofit callout contained on narrow phones. */
+@media (max-width: 700px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { min-width: 0; max-width: 100%; }
+  .home-hero h1 { font-size: clamp(40px, 13.5vw, 64px); overflow-wrap: anywhere; }
+  .lumina { grid-template-columns: minmax(0, 1fr); }
+  .lumina > div:last-child { min-width: 0; max-width: 100%; }
+}
+
+/* Dedicated saga shelf separates the ordered series from the rest of the library. */
+.saga-shelf {
+  background: #e9e1d0;
+  border-block: 1px solid #b4945c66;
+}
+.saga-shelf > .section-heading { margin-bottom: 28px; }
+.saga-shelf .book-grid.catalog { padding-inline: 0; }
+.other-books-title { padding-bottom: 0; }

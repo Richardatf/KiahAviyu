@@ -159,11 +159,10 @@ export function BookCover({ book }: { book: Book }) {
   }
   return (
     <div
-      className={`book-cover cover-${book.coverStyle}`}
+      className="book-cover missing-cover"
       aria-label={`Title panel for ${book.title}`}
     >
-      <span className="cover-lines" aria-hidden="true" />
-      <small>{book.series ?? "Book title"}</small>
+      <small>Cover not shown</small>
       <strong>{book.title}</strong>
       {book.subtitle && <em>{book.subtitle}</em>}
       <b>{bookAuthor(book)}</b>
@@ -186,16 +185,29 @@ export function BookCard({ book }: { book: Book }) {
         {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
         <p className="meta">By {bookAuthor(book)}</p>
         <p>{book.short}</p>
+        {!book.retailer && (
+          <p className="meta">Retail link not yet verified.</p>
+        )}
         <div className="book-card-actions">
-          <a
-            className="button gold"
-            href={book.retailer}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Shop ${book.title} on Amazon`}
-          >
-            Shop on Amazon
-          </a>
+          {book.editions && book.editions.length > 1 ? (
+            <Link
+              className="button gold"
+              href={`/books/${book.slug}#editions`}
+              aria-label={`Choose an edition of ${book.title}`}
+            >
+              Choose an edition
+            </Link>
+          ) : book.retailer ? (
+            <a
+              className="button gold"
+              href={book.retailer}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Find ${book.title} on Amazon`}
+            >
+              Find on Amazon
+            </a>
+          ) : null}
           <Link className="arrow-link" href={`/books/${book.slug}`}>
             Book details
           </Link>
