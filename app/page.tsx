@@ -7,7 +7,7 @@ import { authorIdentity, books, flagshipBook, news, projects, site } from "../li
 export default function Home() {
   const featured = flagshipBook;
   const saga = books.filter((b) => b.series === "The Forgotten Star Saga" && b.sequence && b.sequence <= 5).sort((a, b) => a.sequence! - b.sequence!);
-  const heroBooks = ["merkavat-hael", "a-princess-of-the-scarlet-world", "beneath-eden"].map((slug) => books.find((book) => book.slug === slug)!);
+  const heroBooks = ["tower-of-daat", "a-princess-of-the-scarlet-world", "beneath-eden"].map((slug) => books.find((book) => book.slug === slug)!);
   return (
     <Shell>
       <StructuredData data={{ "@context": "https://schema.org", "@graph": [

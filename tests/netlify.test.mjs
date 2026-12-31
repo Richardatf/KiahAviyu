@@ -9,7 +9,7 @@ test("Netlify adapter renders the homepage and a dynamic book route", async () =
   assert.equal(config.path, "/*");
   assert.equal(config.preferStatic, true);
 
-  for (const path of ["/", "/books/merkavat-hael", "/search?q=Alef"]) {
+  for (const path of ["/", "/books/merkevet-hael", "/search?q=Alef"]) {
     const response = await handler(
       new Request(`https://example.netlify.app${path}`),
     );

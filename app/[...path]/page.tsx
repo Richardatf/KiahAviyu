@@ -105,6 +105,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
   const query = await searchParams;
   const [root, slug] = path;
   if (legacyRedirects[root] && !slug) permanentRedirect(legacyRedirects[root]);
+  if (root === "books" && slug === "merkavat-hael" && path.length === 2) permanentRedirect("/books/merkevet-hael");
   if (root === "books" && slug) {
     const b = findBook(slug);
     if (!b) notFound();

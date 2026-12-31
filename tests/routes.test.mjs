@@ -3,7 +3,7 @@ import test from "node:test";
 const routes = [
   "/",
   "/books",
-  "/books/merkavat-hael",
+  "/books/merkevet-hael",
   "/series",
   "/series/celestial-library",
   "/231-gates",
@@ -60,6 +60,7 @@ test("legacy addresses permanently redirect", async () => {
     ["/published", "/books"],
     ["/unpublished", "/books"],
     ["/pathways", "/projects"],
+    ["/books/merkavat-hael", "/books/merkevet-hael"],
   ]) {
     const response = await app.fetch(new Request(`http://localhost${from}`));
     assert.equal(response.status, 308, `${from} did not permanently redirect`);
@@ -78,7 +79,7 @@ test("SEO routes and structured data are complete", async () => {
   assert.match(homeHtml, /twitter:image/);
 
   const book = await app.fetch(
-    new Request("http://localhost/books/merkavat-hael"),
+    new Request("http://localhost/books/merkevet-hael"),
   );
   const bookHtml = await book.text();
   assert.match(bookHtml, /BreadcrumbList/);
