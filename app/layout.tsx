@@ -5,7 +5,7 @@ import { site } from "../lib/content";
 export const metadata: Metadata = {
   metadataBase: new URL(site.domain),
   title: {
-    default: "Kiah Aviyu — Living Library",
+    default: "Richard Allen Lee · Kiah Aviyu — The Living Library",
     template: "%s | Kiah Aviyu",
   },
   description:
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
     type: "website",
     url: site.domain,
     siteName: site.name,
-    title: "Kiah Aviyu — Welcome to the Gate",
-    description: "Books, gates, trees, light, and connected literary worlds.",
+    title: "Richard Allen Lee · Kiah Aviyu — The Living Library",
+    description: "The author bookstore and literary worlds of Richard Allen Lee, writing also as Kiah Aviyu.",
     images: [
       {
         url: "/brand/living-gate-hero.jpg",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kiah Aviyu — Welcome to the Gate",
+    title: "Richard Allen Lee · Kiah Aviyu — The Living Library",
     description: "Author · Mystical Science · Living Library",
     images: ["/brand/living-gate-hero.jpg"],
   },
