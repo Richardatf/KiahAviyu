@@ -9,37 +9,34 @@ export function HebrewName({ className = "" }: { className?: string }) {
     </span>
   );
 }
+const navLabel = (label: string) => label === "Books" ? "Bookstore" : label === "Series" ? "Literary worlds" : label;
+const primaryNav = nav.filter(([label]) => ["Home", "Books", "Series", "231 Gates", "Projects", "About"].includes(label));
+const secondaryNav = nav.filter(([label]) => ["News", "Press", "Contact"].includes(label));
 export function Header() {
   return (
     <header className="site-header">
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
+      <a className="skip" href="#main">Skip to content</a>
       <div className="header-inner">
-        <Link className="brand" href="/">
-          <span>Kiah Aviyu</span>
-          <HebrewName />
+        <Link className="brand" href="/" aria-label="Kiah Aviyu home">
+          <span>Kiah Aviyu<span className="brand-mark" aria-hidden="true">✧</span></span>
+          <span className="brand-subline"><HebrewName /><span aria-hidden="true">·</span> Living Library</span>
         </Link>
-        <nav aria-label="Main navigation">
-          {nav.map(([label, url]) => (
-            <Link key={url} href={url}>
-              {label}
-            </Link>
-          ))}
+        <nav className="primary-nav" aria-label="Main navigation">
+          {primaryNav.filter(([label]) => label !== "Home").map(([label,url]) => <Link key={url} href={url}>{navLabel(label)}</Link>)}
+          <details className="header-more">
+            <summary>More <span aria-hidden="true">⌄</span></summary>
+            <div className="more-panel">
+              {secondaryNav.map(([label,url]) => <a key={url} href={url}>{label}</a>)}
+            </div>
+          </details>
         </nav>
         <div className="header-actions">
-          <Link className="search-link" href="/search" aria-label="Search">
-            ⌕
-          </Link>
+          <Link className="search-link" href="/search" aria-label="Search"><span aria-hidden="true">⌕</span><span>Search</span></Link>
         </div>
         <details className="mobile-menu">
-          <summary aria-label="Open navigation">Menu</summary>
-          <nav>
-            {nav.map(([label, url]) => (
-              <Link key={url} href={url}>
-                {label}
-              </Link>
-            ))}
+          <summary>Menu <span aria-hidden="true">☰</span></summary>
+          <nav aria-label="Mobile navigation">
+            {nav.map(([label,url]) => <a key={url} href={url}>{navLabel(label)} <span aria-hidden="true">→</span></a>)}
           </nav>
         </details>
       </div>
@@ -48,21 +45,28 @@ export function Header() {
 }
 export function Footer() {
   return (
-    <footer>
+    <footer className="site-footer">
       <div className="footer-grid">
-        <div>
-          <Link className="footer-brand" href="/">
-            Kiah Aviyu
-          </Link>
+        <div className="footer-identity">
+          <Link className="footer-brand" href="/">Kiah Aviyu <span aria-hidden="true">✧</span></Link>
           <HebrewName />
-          <p>Author · Mystical Science · Living Library</p>
+          <p>The Living Library of Richard Allen Lee.<br />Books • Gates • Trees • Light.</p>
+          <Link className="footer-author-link" href="/about">About the author →</Link>
         </div>
         <div>
-          <h2>Library</h2>
-          <Link href="/books">Books</Link>
-          <Link href="/series">Series</Link>
+          <h2>The bookstore</h2>
+          <Link href="/books">All books</Link>
+          <Link href="/series/forgotten-star">Forgotten Star Saga</Link>
+          <Link href="/series/elijah-blaze">Elijah Blaze</Link>
+          <Link href="/series">Literary worlds</Link>
+          <Link href="/search">Search the library</Link>
+        </div>
+        <div>
+          <h2>The Living Library</h2>
           <Link href="/231-gates">231 Gates</Link>
-          <Link href="/search">Search</Link>
+          <Link href="/projects">Connected projects</Link>
+          <a href="https://luminanexus.org" target="_blank" rel="noopener noreferrer">LuminaNexus ↗</a>
+          <Link href="/news">News</Link>
         </div>
         <div>
           <h2>Information</h2>
@@ -71,16 +75,8 @@ export function Footer() {
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </div>
-        <div>
-          <p className="footer-phrase">Books • Gates • Trees • Light</p>
-          <a href="https://luminaNexus.org" target="_blank" rel="noreferrer">
-            LuminaNexus.org ↗
-          </a>
-        </div>
       </div>
-      <div className="copyright">
-        © {new Date().getFullYear()} Kiah Aviyu. All rights reserved.
-      </div>
+      <div className="copyright">© {new Date().getFullYear()} Kiah Aviyu. All rights reserved. <span>Kiah Aviyu is the pen name of Richard Allen Lee.</span></div>
     </footer>
   );
 }
@@ -171,23 +167,22 @@ export function BookCover({ book }: { book: Book }) {
 }
 export function BookCard({ book }: { book: Book }) {
   return (
-    <article className="book-card">
+    <article className="book-card" data-book-status={book.status}>
       <Link href={`/books/${book.slug}`}>
         <BookCover book={book} />
       </Link>
       <div className="book-card-copy">
-        <p className="meta">
-          {book.category} · {book.status}
-        </p>
+        <div className="book-card-topline">
+          <p className="meta">{book.sequence ? `Book ${book.sequence} · ${book.category}` : book.category}</p>
+          <p className="book-status-pill">{book.status}</p>
+        </div>
         <h2>
           <Link href={`/books/${book.slug}`}>{book.title}</Link>
         </h2>
         {book.subtitle && <p className="subtitle">{book.subtitle}</p>}
         <p className="meta">By {bookAuthor(book)}</p>
         <p>{book.short}</p>
-        {!book.retailer && (
-          <p className="meta">Retail link not yet verified.</p>
-        )}
+        {!book.retailer && <p className="meta retail-pending">Retail link not yet verified.</p>}
         <div className="book-card-actions">
           {book.editions && book.editions.length > 1 ? (
             <Link

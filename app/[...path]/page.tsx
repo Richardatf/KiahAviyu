@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CategoryLinks } from "../../components/reading-paths";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -278,19 +279,10 @@ export default async function RoutePage({ params, searchParams }: Props) {
           title="The Living Library."
           intro={`${authorIdentity} Explore published books and manuscripts under both names. Retailer pages provide current formats, prices and stock.`}
         />
-        <section className="catalog-campaign section-pad">
-          <div>
-            <h2>{flagshipBook.title}</h2>
-            <p>{flagshipBook.long}</p>
-          </div>
-          <a
-            className="button gold"
-            href={flagshipBook.retailer}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Shop featured book
-          </a>
+        <section className="bookstore-intro editorial-section" aria-label="Browse the bookstore">
+          <div><p className="kicker">Find a book by its subject</p><h2>Choose a shelf.</h2><p>Published editions link to their retailer. Read about forthcoming works separately.</p></div>
+          <CategoryLinks active={cat} />
+          {term || cat || by ? <Link className="arrow-link" href="/books">Clear all filters →</Link> : null}
         </section>
         <form className="filters" action="/books">
           <label>
@@ -343,7 +335,7 @@ export default async function RoutePage({ params, searchParams }: Props) {
           {filtered.length === 1 ? "title" : "titles"} found outside the Forgotten Star Saga.
           {!(term || cat || by) && " Manuscripts are listed separately below."}
         </p>
-        <section className="book-grid catalog section-pad">
+        <section className="book-grid catalog section-pad other-book-grid">
           {filtered.length ? (
             filtered.map((b) => <BookCard book={b} key={b.slug} />)
           ) : (
@@ -415,15 +407,15 @@ export default async function RoutePage({ params, searchParams }: Props) {
           title="Series & worlds."
           intro="Some books stand alone. Others open onto architectures that continue across volumes, gates, and related projects."
         />
-        <section className="series-grid section-pad">
-          {series.map((s, i) => (
-            <Link href={`/series/${s.slug}`} key={s.slug}>
-              <span>0{i + 1}</span>
-              <h2>{s.title}</h2>
-              <p>{s.short}</p>
-              <b>Enter series →</b>
-            </Link>
-          ))}
+        <section className="editorial-section visual-series-grid">
+          {[...series].sort((a,b) => (a.slug === "forgotten-star" ? -1 : b.slug === "forgotten-star" ? 1 : 0)).map((s) => {
+            const covers: Record<string,string> = { "forgotten-star":"a-princess-of-the-scarlet-world", "elijah-blaze":"beneath-eden", "celestial-library":"aleph-the-silence-before-light", "quantum-etz-chaim":"quantum-etz-chaim" };
+            const book = books.find(b => b.slug === covers[s.slug]);
+            return <Link className="visual-series-card" href={`/series/${s.slug}`} key={s.slug}>
+              {book && <div className="visual-series-cover"><BookCover book={book} /></div>}
+              <div><p className="kicker">Literary world</p><h2>{s.title}</h2><p>{s.short}</p><span className="arrow-link">Explore series →</span></div>
+            </Link>;
+          })}
         </section>
       </Shell>
     );

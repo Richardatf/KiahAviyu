@@ -295,3 +295,23 @@ test("the catalog separates the saga and identifies two forthcoming volumes", as
   assert.match(page, /aria-labelledby="saga-shelf-title"/);
   assert.match(page, /Other published books/);
 });
+
+test("the editorial home and bookstore preserve cover-led navigational paths", async () => {
+  const [home, paths, shell, page] = await Promise.all([
+    read("app/page.tsx"), read("components/reading-paths.tsx"),
+    read("components/site.tsx"), read("app/[...path]/page.tsx")
+  ]);
+  assert.match(home, /className="editorial-hero"/);
+  assert.match(home, /Richard<br \/>Allen Lee/);
+  assert.match(home, /Browse all books/);
+  assert.match(home, /<ReadingPaths/);
+  for (const route of ["/series/forgotten-star", "/series/elijah-blaze", "/231-gates", "/books?category=Mystical+Fiction"]) {
+    assert.ok(paths.includes(route));
+  }
+  assert.match(page, /className="editorial-section visual-series-grid"/);
+  assert.match(page, /<CategoryLinks active=\{cat\}/);
+  assert.match(shell, /aria-label="Main navigation"/);
+  assert.match(shell, /aria-label="Mobile navigation"/);
+  assert.match(shell, /data-book-status=\{book.status\}/);
+  assert.doesNotMatch(home + paths + shell + page, /forgotten-star-series-trailer|<video/i);
+});
