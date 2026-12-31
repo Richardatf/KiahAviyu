@@ -77,7 +77,7 @@ const booksellerVerified: Book["verification"] = {
 export const books: Book[] = [
   {
     title: "MERKEVET HA’EL",
-    slug: "merkavat-hael",
+    slug: "merkevet-hael",
     category: "Mystical Fiction",
     publicationStatus: "published",
     status: "Published",
@@ -86,16 +86,16 @@ export const books: Book[] = [
     long: "Travel with Elijah through the wilderness of faith and the mysteries of the Hebrew letters. Blending biblical imagination with mystical reflection, Merkevet Ha’El explores perseverance, the meaning of trial, and the journey toward revelation.",
     retailer: "https://www.amazon.com/dp/B0HPS4PHK5",
     productId: "B0HPS4PHK5",
-    coverImage: "/covers/merkavat-hael.jpg",
-    coverWidth: 334,
-    coverHeight: 500,
+    coverImage: "",
+    coverWidth: 0,
+    coverHeight: 0,
     featured: true,
-    coverStyle: "merkavat",
+    coverStyle: "merkevet",
     seo: "Merkevet Ha’El by Kiah Aviyu — a journey through Elijah’s prophetic story, Hebrew symbolism, and the mysteries of faith.",
     verification: {
       ...verified(),
       title: "owner-confirmed",
-      cover: "previous-approved-cover",
+      cover: "not-yet-supplied",
     },
   },
   {

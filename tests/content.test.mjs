@@ -315,3 +315,14 @@ test("the editorial home and bookstore preserve cover-led navigational paths", a
   assert.match(shell, /data-book-status=\{book.status\}/);
   assert.doesNotMatch(home + paths + shell + page, /forgotten-star-series-trailer|<video/i);
 });
+
+test("only the corrected Merkevet edition is exposed", async () => {
+  const { books, archivedBooks } = await import("../lib/content.ts");
+  const matches = [...books, ...archivedBooks].filter(b => /merk[ae]v[ae]t/i.test(b.title));
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].slug, "merkevet-hael");
+  assert.equal(matches[0].title, "MERKEVET HA’EL");
+  assert.equal(matches[0].retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
+  assert.equal(matches[0].coverImage, "");
+  await assert.rejects(access(new URL("../public/covers/merkavat-hael.jpg", import.meta.url)));
+});
