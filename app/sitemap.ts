@@ -22,11 +22,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         p === "news" ? ("weekly" as const) : ("monthly" as const),
       priority: p === "" ? 1 : p === "books" ? 0.9 : 0.6,
     })),
-    ...books.map((b) => ({
-      url: `${site.domain}/books/${b.slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
+    ...books
+      .filter((b) => b.publicationStatus === "published")
+      .map((b) => ({
+        url: `${site.domain}/books/${b.slug}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
     ...series.map((s) => ({
       url: `${site.domain}/series/${s.slug}`,
       changeFrequency: "monthly" as const,
