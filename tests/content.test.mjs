@@ -216,7 +216,7 @@ test("corrected and disputed retailer destinations are handled safely", async ()
     assert.equal(by(slug).status, "Edition verification pending");
   }
   assert.equal(books.length, 39);
-  assert.equal(books.filter((b) => b.retailer).length, 25);
+  assert.equal(books.filter((b) => b.retailer).length, 26);
   assert.equal(books.filter((b) => b.featured).length, 1);
   assert.equal(
     authorIdentity,
@@ -266,7 +266,7 @@ test("the seven-volume saga, collection and trailer retain verified local assets
   const { books } = await import("../lib/content.ts");
   const saga = books.filter(b => b.series === "The Forgotten Star Saga");
   assert.equal(saga.length, 8);
-  assert.equal(saga.filter(b => b.retailer).length, 4);
+  assert.equal(saga.filter(b => b.retailer).length, 5);
   const collection = saga.find(b => b.slug === "forgotten-star-complete-collection");
   assert.equal(collection.status, "Manuscript");
   assert.equal(collection.retailer, "");
@@ -286,8 +286,9 @@ test("the catalog separates the saga and identifies two forthcoming volumes", as
   const { books } = await import("../lib/content.ts");
   const saga = books.filter(b => b.series === "The Forgotten Star Saga");
   assert.deepEqual(saga.filter(b => b.status === "Coming soon").map(b => b.sequence), [6,7]);
-  assert.equal(saga.find(b => b.sequence === 5).status, "Published — Amazon link pending");
-  assert.equal(saga.find(b => b.sequence === 5).retailer, "");
+  assert.equal(saga.find(b => b.sequence === 5).status, "Published");
+  assert.equal(saga.find(b => b.sequence === 5).retailer, "https://www.amazon.com/dp/B0HY19FYR6");
+  assert.equal(saga.find(b => b.sequence === 5).verification.retailer, "owner-provided");
   const page = await read("app/[...path]/page.tsx");
   assert.match(page, /aria-labelledby="saga-shelf-title"/);
   assert.match(page, /Other published books/);
