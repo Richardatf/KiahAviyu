@@ -323,6 +323,9 @@ test("only the corrected Merkevet edition is exposed", async () => {
   assert.equal(matches[0].slug, "merkevet-hael");
   assert.equal(matches[0].title, "MERKEVET HA’EL");
   assert.equal(matches[0].retailer, "https://www.amazon.com/dp/B0HPS4PHK5");
-  assert.equal(matches[0].coverImage, "");
+  assert.equal(matches[0].coverImage, "/covers/merkevet-hael.jpg");
+  assert.equal(matches[0].coverWidth, 720);
+  assert.equal(matches[0].coverHeight, 1080);
+  await access(new URL("../public/covers/merkevet-hael.jpg", import.meta.url));
   await assert.rejects(access(new URL("../public/covers/merkavat-hael.jpg", import.meta.url)));
 });
